@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你能接住霸总几句英文？</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Georgia', 'Songti SC', serif; background: #0d0d12; color: #eee; min-height: 100vh; display: flex; justify-content: center; padding: 12px; touch-action: manipulation; }
+  #app { width: 100%; max-width: 430px; background: linear-gradient(160deg, #1a1a24, #12121a); border: 1px solid #2a2a3a; border-radius: 20px; padding: 18px; position: relative; overflow: hidden; align-self: flex-start; margin-top: 8px; }
+  .step-label { font-size: 11px; letter-spacing: 2px; color: #666; text-align: center; margin: 14px 0 10px; }
+  .main-title { text-align: center; font-size: 21px; color: #d4af7a; letter-spacing: 1px; margin-top: 6px; }
+  .sub-title { text-align: center; font-size: 12px; color: #777; line-height: 1.7; margin-top: 8px; margin-bottom: 6px; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: rgba(30,30,42,.95); color: #d4af7a; border: 1px solid #d4af7a55; padding: 9px 16px; border-radius: 20px; font-size: 12px; z-index: 200; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .toast.show { opacity: 1; }
+  .pick-card { display: flex; align-items: center; gap: 12px; background: #1e1e28; border: 1px solid #333; padding: 14px; border-radius: 14px; margin-bottom: 10px; cursor: pointer; transition: all .2s; }
+  .pick-card:active { transform: scale(.98); }
+  .pick-icon { font-size: 26px; width: 36px; text-align: center; flex-shrink: 0; }
+  .pick-name { font-size: 15px; color: #eee; margin-bottom: 2px; }
+  .pick-desc { font-size: 11px; color: #777; line-height: 1.5; }
+  .pick-tag { margin-left: auto; font-size: 10px; color: #d4af7a; border: 1px solid #d4af7a55; padding: 3px 7px; border-radius: 20px; flex-shrink: 0; }
+  .game-topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 10px; background: #232330; border: 1px solid #333; color: #ccc; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: inherit; padding: 0; line-height: 1; }
+  .icon-btn:active { background: #2e2e3e; }
+  .top-tag { flex: 1; display: flex; justify-content: center; gap: 6px; }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: #232330; color: #aaa; }
+  .tag.highlight { color: #d4af7a; border: 1px solid #d4af7a44; }
+  .scene-hero { position: relative; height: 112px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; border: 1px solid #2a2a3a; background: #12121a; }
+  .scene-hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .scene-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scene-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(to top, rgba(10,10,16,.92), rgba(10,10,16,0)); pointer-events: none; }
+  .hero-badge { position: absolute; right: 10px; top: 10px; font-size: 10px; color: #d4af7a; background: rgba(10,10,16,.72); border: 1px solid #d4af7a44; padding: 3px 8px; border-radius: 20px; backdrop-filter: blur(2px); z-index: 2; }
+  .scene-title { text-align: center; font-size: 14px; color: #d4af7a; margin-bottom: 12px; }
+  .patience-bar { height: 5px; background: #2a2a3a; border-radius: 3px; overflow: hidden; }
+  .patience-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #d4af7a, #f0d9b5); transition: width .4s ease, background .4s; }
+  .patience-label { text-align: right; font-size: 10px; color: #666; margin: 3px 0 12px; }
+  .boss-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .boss-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #d4af7a, #8a6d3b); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .bubble { background: #232330; border-radius: 4px 16px 16px 16px; padding: 12px 14px; font-size: 14.5px; line-height: 1.7; color: #f0f0f0; flex: 1; }
+  .word { color: #d4af7a; border-bottom: 1px dashed #d4af7a; cursor: pointer; padding: 0 1px; }
+  .word:active { background: #d4af7a33; }
+  .zh-hint { margin-top: 9px; font-size: 12.5px; color: #9a9ab0; background: #1a1a24; border-left: 3px solid #d4af7a; padding: 7px 10px; border-radius: 4px; display: none; }
+  .zh-hint.show { display: block; animation: fadeIn .3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; } }
+  .toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
+  .tool-btn { background: #232330; border: 1px solid #333; color: #aaa; font-size: 11.5px; padding: 7px 11px; border-radius: 8px; cursor: pointer; transition: all .2s; font-family: inherit; }
+  .tool-btn:active { background: #2e2e3e; }
+  .tool-btn:disabled { opacity: .4; cursor: not-allowed; }
+  .tool-btn .cost { color: #d4af7a; font-size: 10px; margin-left: 3px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { background: #1e1e28; border: 1px solid #333; color: #ddd; text-align: left; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; cursor: pointer; transition: all .2s; font-family: inherit; line-height: 1.5; }
+  .opt:active { border-color: #d4af7a; background: #262632; }
+  .opt.correct { border-color: #4caf88; background: #1a2e26; }
+  .opt.wrong { border-color: #b5495b; background: #2e1a1f; }
+  .opt.dim { opacity: .35; }
+  .feedback { margin-top: 12px; font-size: 12.5px; line-height: 1.6; padding: 10px 12px; border-radius: 10px; display: none; }
+  .feedback.show { display: block; animation: fadeIn .3s; }
+  .feedback.ok { background: #1a2e26; color: #7fd4a8; border-left: 3px solid #4caf88; }
+  .feedback.bad { background: #2e1a1f; color: #e08a9a; border-left: 3px solid #b5495b; }
+  .next-btn { width: 100%; margin-top: 12px; padding: 13px; background: linear-gradient(90deg, #d4af7a, #b8945e); border: none; border-radius: 12px; color: #1a1a24; font-size: 15px; font-weight: bold; cursor: pointer; font-family: inherit; display: none; }
+  .next-btn.show { display: block; }
+  .next-btn:active { opacity: .85; }
+  .result { text-align: center; padding: 8px 0; }
+  .result h2 { font-size: 21px; margin-bottom: 8px; }
+  .result .win { color: #d4af7a; }
+  .result .lose { color: #b5495b; }
+  .result p { font-size: 13px; color: #999; line-height: 1.8; margin-bottom: 16px; }
+  .wordbook { background: #1a1a24; border-radius: 12px; padding: 12px; text-align: left; margin-bottom: 16px; max-height: 220px; overflow-y: auto; }
+  .wordbook h3 { font-size: 12px; color: #888; margin-bottom: 8px; font-weight: normal; }
+  .word-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #262632; font-size: 13px; }
+  .word-item:last-child { border-bottom: none; }
+  .word-item .en { color: #d4af7a; flex-shrink: 0; }
+  .word-item .zh { color: #999; font-size: 12px; text-align: right; }
+  .restart-btn { width: 100%; padding: 13px; background: linear-gradient(90deg, #d4af7a, #b8945e); border: none; border-radius: 12px; color: #1a1a24; font-size: 15px; font-weight: bold; cursor: pointer; font-family: inherit; }
+  .hidden { display: none !important; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .overlay { position: fixed; inset: 0; background: rgba(8,8,12,.75); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+  .overlay.hidden { display: none; }
+  .panel { width: 100%; max-width: 360px; background: linear-gradient(160deg, #1e1e2a, #15151d); border: 1px solid #333; border-radius: 18px; padding: 20px; max-height: 85vh; overflow-y: auto; animation: popIn .25s ease; }
+  @keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+  .panel-title { font-size: 16px; color: #d4af7a; text-align: center; margin-bottom: 4px; }
+  .panel-sub { font-size: 11.5px; color: #777; text-align: center; margin-bottom: 16px; }
+  .done-icon { font-size: 34px; text-align: center; margin-bottom: 10px; }
+  .done-stats { font-size: 13px; color: #999; text-align: center; margin-bottom: 16px; line-height: 1.8; }
+  .done-stats b { color: #d4af7a; }
+  .menu-item { display: flex; gap: 10px; align-items: center; padding: 11px 12px; border: 1px solid #333; border-radius: 12px; margin-bottom: 8px; background: #1e1e28; cursor: pointer; transition: all .2s; }
+  .menu-item:active { background: #262632; }
+  .menu-item.current { border-color: #d4af7a; background: #262632; }
+  .menu-item.locked { opacity: .38; cursor: not-allowed; }
+  .menu-idx { width: 26px; height: 26px; border-radius: 50%; background: #232330; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #aaa; flex-shrink: 0; }
+  .menu-name { font-size: 13.5px; color: #eee; }
+  .menu-badge { font-size: 10.5px; color: #888; margin-top: 2px; }
+  .menu-badge.done { color: #4caf88; }
+  .menu-badge.cur { color: #d4af7a; }
+  .panel-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .panel-btn { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #333; background: #1e1e28; color: #ccc; font-size: 14px; font-family: inherit; cursor: pointer; }
+  .panel-btn:active { background: #262632; }
+  .panel-btn.primary { background: linear-gradient(90deg, #d4af7a, #b8945e); color: #1a1a24; font-weight: bold; border: none; }
+  .panel-btn.primary:active { opacity: .85; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen-level">
+    <div class="main-title">你能接住霸总几句英文？</div>
+    <div class="sub-title">顾言琛，28岁，刚从纽约回来的顾氏集团继承人。<br>说话只带英文，耐心极其有限。</div>
+    <div class="step-label">第一步 · 选择词库难度</div>
+    <div id="level-list"></div>
+  </div>
+
+  <div id="screen-role" class="hidden">
+    <div class="main-title">选择你的身份</div>
+    <div class="sub-title" id="role-sub"></div>
+    <div class="step-label">第二步 · 选择身份</div>
+    <div id="role-list"></div>
+    <button class="tool-btn" id="btn-back-level" style="margin-top:8px;width:100%;padding:11px;">← 重新选词库</button>
+  </div>
+
+  <div id="screen-game" class="hidden">
+    <div class="game-topbar">
+      <button class="icon-btn" id="btn-menu" title="场景菜单" type="button">☰</button>
+      <div class="top-tag">
+        <span class="tag highlight" id="tag-level"></span>
+        <span class="tag" id="tag-role"></span>
+      </div>
+      <button class="icon-btn" id="btn-home" title="回到开始" type="button">⌂</button>
+    </div>
+    <div class="scene-hero" id="scene-hero"></div>
+    <div class="scene-title" id="scene-title"></div>
+    <div class="patience-bar"><div class="patience-fill" id="patience-fill"></div></div>
+    <div class="patience-label" id="patience-label"></div>
+    <div class="boss-row">
+      <div class="boss-avatar" id="boss-face">🕴️</div>
+      <div class="bubble" id="boss-line"></div>
+    </div>
+    <div class="toolbar">
+      <button class="tool-btn" id="btn-tts" type="button">🔊 朗读</button>
+      <button class="tool-btn" id="btn-translate" type="button">🔍 整句翻译<span class="cost">-20</span></button>
+    </div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="btn-next" type="button">继续 →</button>
+  </div>
+
+  <div id="screen-end" class="hidden">
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay-done">
+  <div class="panel">
+    <div class="done-icon">🎬</div>
+    <div class="panel-title">场景完成</div>
+    <div class="panel-sub" id="done-scene-name"></div>
+    <div class="done-stats" id="done-stats"></div>
+    <div class="panel-actions">
+      <button class="panel-btn primary" id="btn-go-next" type="button"></button>
+      <button class="panel-btn" id="btn-open-menu" type="button">选择场景</button>
+      <button class="panel-btn" id="btn-back-start-1" type="button">回到游戏开始</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlay-menu">
+  <div class="panel">
+    <div class="panel-title">场景选择</div>
+    <div class="panel-sub" id="menu-sub"></div>
+    <div id="menu-list"></div>
+    <div class="panel-actions">
+      <button class="panel-btn primary" id="btn-close-menu" type="button">继续当前对话</button>
+      <button class="panel-btn" id="btn-back-start-2" type="button">回到游戏开始</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS = {
+  junior: { name: "初中", icon: "🌱", desc: "基础词汇 · 日常对话", color: "#4caf88" },
+  senior: { name: "高中", icon: "🌿", desc: "进阶词汇 · 生活场景", color: "#5b9bd5" },
+  cet4:   { name: "四级", icon: "🎓", desc: "商务词汇 · 职场对话", color: "#b8945e" },
+  cet6:   { name: "六级", icon: "👑", desc: "高级词汇 · 精英交锋", color: "#d4af7a" }
+};
+
+const ART = {
+  cafe: { grad: "linear-gradient(160deg, #2a1f14, #14100c)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="30" y="16" width="112" height="64" rx="3" fill="#0d1b26" stroke="#d4af7a" stroke-width="2" opacity="0.6"/><line x1="86" y1="16" x2="86" y2="80" stroke="#d4af7a" stroke-width="1.2" opacity="0.35"/><rect x="200" y="84" width="170" height="5" rx="2" fill="#3a2c1e"/><path d="M255 58 h34 v18 a11 11 0 0 1 -11 11 h-12 a11 11 0 0 1 -11 -11 z" fill="#d4af7a" opacity="0.92"/><path d="M289 63 h8 a7 7 0 0 1 0 14 h-8" fill="none" stroke="#d4af7a" stroke-width="2.5" opacity="0.9"/><path d="M262 48 q4 -7 0 -14" stroke="#d4af7a" stroke-width="2" fill="none" opacity="0.55"/><path d="M274 48 q4 -7 0 -14" stroke="#d4af7a" stroke-width="2" fill="none" opacity="0.38"/></svg>` },
+  riverside: { grad: "linear-gradient(160deg, #1b2440, #0b1020)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><circle cx="322" cy="30" r="18" fill="#f0d9b5" opacity="0.85"/><path d="M0 76 Q100 64 200 76 T400 76 V120 H0 Z" fill="#1a2540" opacity="0.85"/><path d="M0 90 Q100 80 200 90 T400 90 V120 H0 Z" fill="#141c33"/><path d="M0 103 Q100 95 200 103 T400 103 V120 H0 Z" fill="#0f1528"/><path d="M36 70 Q120 38 204 70" stroke="#d4af7a" stroke-width="2.5" fill="none" opacity="0.65"/><line x1="120" y1="51" x2="120" y2="78" stroke="#d4af7a" stroke-width="2" opacity="0.6"/><line x1="78" y1="60" x2="78" y2="80" stroke="#d4af7a" stroke-width="1.5" opacity="0.45"/><line x1="162" y1="60" x2="162" y2="80" stroke="#d4af7a" stroke-width="1.5" opacity="0.45"/></svg>` },
+  street: { grad: "linear-gradient(160deg, #232c3d, #10141c)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="18" y="30" width="56" height="90" fill="#1a2230"/><rect x="84" y="12" width="46" height="108" fill="#151c28"/><rect x="140" y="40" width="50" height="80" fill="#1a2230"/><rect x="200" y="20" width="42" height="100" fill="#151c28"/><rect x="252" y="46" width="56" height="74" fill="#1a2230"/><rect x="318" y="26" width="46" height="94" fill="#151c28"/><rect x="28" y="40" width="6" height="6" fill="#d4af7a" opacity="0.5"/><rect x="42" y="40" width="6" height="6" fill="#d4af7a" opacity="0.28"/><rect x="94" y="22" width="6" height="6" fill="#d4af7a" opacity="0.4"/><rect x="110" y="22" width="6" height="6" fill="#d4af7a" opacity="0.6"/><rect x="210" y="30" width="6" height="6" fill="#d4af7a" opacity="0.5"/><rect x="262" y="56" width="6" height="6" fill="#d4af7a" opacity="0.4"/><rect x="328" y="36" width="6" height="6" fill="#d4af7a" opacity="0.5"/><line x1="186" y1="58" x2="186" y2="112" stroke="#4a4a58" stroke-width="2"/><circle cx="186" cy="56" r="5" fill="#f0d9b5" opacity="0.85"/></svg>` },
+  elevator: { grad: "linear-gradient(160deg, #26262f, #121216)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="118" y="14" width="72" height="106" rx="3" fill="#1c1c26" stroke="#3a3a46" stroke-width="2"/><rect x="210" y="14" width="72" height="106" rx="3" fill="#1c1c26" stroke="#3a3a46" stroke-width="2"/><line x1="200" y1="14" x2="200" y2="120" stroke="#2a2a3a" stroke-width="2"/><rect x="150" y="24" width="60" height="16" rx="3" fill="#0d0d12" stroke="#d4af7a" stroke-width="1" opacity="0.9"/><text x="180" y="36" text-anchor="middle" font-size="11" fill="#d4af7a" font-family="monospace">58</text><rect x="320" y="40" width="26" height="52" rx="3" fill="#232330" stroke="#3a3a46"/><circle cx="333" cy="52" r="3" fill="#d4af7a" opacity="0.85"/><circle cx="333" cy="66" r="3" fill="#555"/><circle cx="333" cy="80" r="3" fill="#555"/></svg>` },
+  skyline: { grad: "linear-gradient(160deg, #1a2236, #0a0e18)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="28" y="10" width="200" height="100" fill="#0b1020" stroke="#2a2a3a" stroke-width="2"/><line x1="128" y1="10" x2="128" y2="110" stroke="#2a2a3a" stroke-width="1.5"/><line x1="28" y1="60" x2="228" y2="60" stroke="#2a2a3a" stroke-width="1.5"/><rect x="40" y="70" width="14" height="30" fill="#1a2230"/><rect x="60" y="58" width="16" height="42" fill="#151c28"/><rect x="82" y="74" width="12" height="26" fill="#1a2230"/><rect x="100" y="64" width="18" height="36" fill="#151c28"/><rect x="140" y="72" width="14" height="28" fill="#1a2230"/><rect x="160" y="56" width="16" height="44" fill="#151c28"/><rect x="182" y="70" width="14" height="30" fill="#1a2230"/><rect x="202" y="62" width="18" height="38" fill="#151c28"/><rect x="250" y="86" width="140" height="6" rx="2" fill="#3a2c1e"/><rect x="260" y="70" width="40" height="16" rx="2" fill="#1c1c26" stroke="#3a3a46"/><rect x="312" y="66" width="30" height="20" rx="2" fill="#1c1c26" stroke="#3a3a46"/></svg>` },
+  nightoffice: { grad: "linear-gradient(160deg, #1c1a22, #0c0b10)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><circle cx="90" cy="72" r="46" fill="#f0d9b5" opacity="0.07"/><circle cx="90" cy="72" r="26" fill="#f0d9b5" opacity="0.10"/><path d="M68 80 L90 46 L112 80 Z" fill="#3a2c1e"/><line x1="90" y1="80" x2="90" y2="98" stroke="#3a2c1e" stroke-width="3"/><rect x="74" y="98" width="32" height="4" rx="2" fill="#3a2c1e"/><rect x="250" y="78" width="60" height="4" fill="#232330"/><rect x="256" y="72" width="54" height="4" fill="#2a2a3a"/><rect x="252" y="66" width="58" height="4" fill="#232330"/><rect x="258" y="60" width="50" height="4" fill="#2a2a3a"/><rect x="320" y="18" width="60" height="52" fill="#0b1020" stroke="#2a2a3a" stroke-width="2"/><rect x="330" y="34" width="8" height="24" fill="#151c28"/><rect x="342" y="28" width="10" height="30" fill="#1a2230"/><rect x="356" y="38" width="8" height="20" fill="#151c28"/><rect x="368" y="30" width="8" height="28" fill="#1a2230"/></svg>` },
+  cinema: { grad: "linear-gradient(160deg, #1f1a2e, #0d0a14)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="20" y="14" width="160" height="90" rx="4" fill="#0b0812" stroke="#3a3a46" stroke-width="2"/><rect x="32" y="24" width="136" height="70" rx="2" fill="#1a2230"/><circle cx="100" cy="60" r="18" fill="#2a2a3a"/><polygon points="94,50 94,70 112,60" fill="#d4af7a" opacity="0.7"/><rect x="210" y="70" width="170" height="8" rx="4" fill="#2a2a3a"/><rect x="220" y="80" width="150" height="22" rx="4" fill="#1c1c26"/><rect x="240" y="86" width="30" height="10" rx="2" fill="#d4af7a" opacity="0.5"/><rect x="280" y="86" width="30" height="10" rx="2" fill="#d4af7a" opacity="0.3"/><circle cx="340" cy="48" r="6" fill="#f0d9b5" opacity="0.4"/></svg>` },
+  store: { grad: "linear-gradient(160deg, #1e2a24, #0c1410)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="20" y="20" width="360" height="80" rx="4" fill="#141c18" stroke="#3a4a40" stroke-width="2"/><rect x="20" y="20" width="360" height="16" rx="4" fill="#2a3a32"/><text x="200" y="32" text-anchor="middle" font-size="9" fill="#d4af7a" opacity="0.7" font-family="monospace">24 HOURS</text><rect x="40" y="50" width="60" height="34" fill="#1a2620"/><rect x="48" y="56" width="10" height="22" fill="#d4af7a" opacity="0.4"/><rect x="64" y="56" width="10" height="22" fill="#d4af7a" opacity="0.25"/><rect x="80" y="56" width="10" height="22" fill="#d4af7a" opacity="0.35"/><rect x="150" y="60" width="80" height="24" rx="3" fill="#1c2822" stroke="#3a4a40"/><rect x="260" y="50" width="100" height="34" fill="#1a2620"/><rect x="270" y="58" width="80" height="4" fill="#d4af7a" opacity="0.3"/><rect x="270" y="68" width="60" height="4" fill="#d4af7a" opacity="0.2"/></svg>` },
+  meeting: { grad: "linear-gradient(160deg, #1c2230, #0a0e16)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="20" y="14" width="360" height="90" rx="4" fill="#0e1420" stroke="#2a3a4a" stroke-width="2"/><rect x="40" y="28" width="150" height="62" rx="2" fill="#1a2230" stroke="#2a3a4a"/><rect x="52" y="38" width="60" height="6" fill="#d4af7a" opacity="0.5"/><rect x="52" y="50" width="120" height="4" fill="#4a5a6a" opacity="0.6"/><rect x="52" y="60" width="100" height="4" fill="#4a5a6a" opacity="0.4"/><rect x="52" y="70" width="110" height="4" fill="#4a5a6a" opacity="0.3"/><rect x="220" y="40" width="140" height="40" rx="2" fill="#141c28" stroke="#2a3a4a"/><rect x="230" y="50" width="40" height="20" fill="#d4af7a" opacity="0.3"/><rect x="280" y="50" width="40" height="20" fill="#4a5a6a" opacity="0.3"/><circle cx="330" cy="60" r="10" fill="none" stroke="#d4af7a" stroke-width="1.5" opacity="0.6"/></svg>` },
+  gallery: { grad: "linear-gradient(160deg, #2a2234, #100a14)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="20" y="20" width="100" height="80" rx="2" fill="#1a1424" stroke="#d4af7a" stroke-width="1.5" opacity="0.8"/><rect x="30" y="30" width="80" height="60" fill="#4a3a5a" opacity="0.5"/><circle cx="70" cy="55" r="14" fill="#d4af7a" opacity="0.3"/><rect x="140" y="30" width="80" height="60" rx="2" fill="#1a1424" stroke="#d4af7a" stroke-width="1.5" opacity="0.6"/><path d="M155 75 L175 50 L195 65 L210 55" stroke="#d4af7a" stroke-width="2" fill="none" opacity="0.5"/><rect x="240" y="20" width="60" height="80" rx="2" fill="#1a1424" stroke="#d4af7a" stroke-width="1.5" opacity="0.7"/><rect x="248" y="28" width="44" height="64" fill="#3a2a4a" opacity="0.5"/><circle cx="320" cy="40" r="8" fill="#f0d9b5" opacity="0.2"/><circle cx="350" cy="70" r="12" fill="#f0d9b5" opacity="0.15"/><line x1="0" y1="108" x2="400" y2="108" stroke="#3a3a46" stroke-width="1"/></svg>` },
+  taxi: { grad: "linear-gradient(160deg, #1f2a33, #0a1018)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="20" y="10" width="360" height="90" rx="8" fill="#141c28" stroke="#3a4a5a" stroke-width="2"/><rect x="40" y="30" width="120" height="50" rx="4" fill="#1a2535"/><rect x="48" y="38" width="104" height="34" fill="#0d1824"/><line x1="100" y1="38" x2="100" y2="72" stroke="#1a2535" stroke-width="2"/><circle cx="260" cy="40" r="6" fill="#1a2535"/><circle cx="300" cy="60" r="4" fill="#1a2535"/><circle cx="340" cy="45" r="5" fill="#1a2535"/><rect x="220" y="70" width="130" height="20" rx="3" fill="#1a2535"/><text x="285" y="84" text-anchor="middle" font-size="10" fill="#d4af7a" opacity="0.6" font-family="monospace">TAXI</text><path d="M50 100 Q60 95 70 100 T90 100" stroke="#4a5a6a" stroke-width="1" fill="none" opacity="0.4"/><path d="M150 100 Q160 95 170 100 T190 100" stroke="#4a5a6a" stroke-width="1" fill="none" opacity="0.3"/><path d="M280 100 Q290 95 300 100 T320 100" stroke="#4a5a6a" stroke-width="1" fill="none" opacity="0.4"/></svg>` },
+  airport: { grad: "linear-gradient(160deg, #1a2438, #0a1018)", svg: `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect x="0" y="80" width="400" height="40" fill="#0f1620"/><line x1="0" y1="90" x2="400" y2="90" stroke="#2a3a4a" stroke-width="1"/><line x1="0" y1="104" x2="400" y2="104" stroke="#2a3a4a" stroke-width="1"/><line x1="60" y1="80" x2="60" y2="120" stroke="#2a3a4a" stroke-width="1"/><line x1="120" y1="80" x2="120" y2="120" stroke="#2a3a4a" stroke-width="1"/><line x1="180" y1="80" x2="180" y2="120" stroke="#2a3a4a" stroke-width="1"/><line x1="240" y1="80" x2="240" y2="120" stroke="#2a3a4a" stroke-width="1"/><line x1="300" y1="80" x2="300" y2="120" stroke="#2a3a4a" stroke-width="1"/><line x1="360" y1="80" x2="360" y2="120" stroke="#2a3a4a" stroke-width="1"/><path d="M200 20 L240 55 L220 55 L220 80 L180 80 L180 55 L160 55 Z" fill="#2a3a4a" opacity="0.6"/><circle cx="200" cy="45" r="4" fill="#d4af7a" opacity="0.5"/><rect x="280" y="20" width="80" height="40" rx="3" fill="#1a2432" stroke="#3a4a5a"/><text x="320" y="42" text-anchor="middle" font-size="8" fill="#d4af7a" opacity="0.6" font-family="monospace">ARRIVALS</text><circle cx="40" cy="30" r="3" fill="#f0d9b5" opacity="0.3"/><circle cx="100" cy="50" r="2" fill="#f0d9b5" opacity="0.2"/><circle cx="150" cy="25" r="2" fill="#f0d9b5" opacity="0.3"/></svg>` }
+};
+
+const GAME_DATA = {
+  date: {
+    name: "相亲对象", icon: "☕",
+    desc: "被妈妈安排的相亲，对面坐着刚回国的顾先生",
+    scenes: [
+      {
+        title: "云端咖啡厅 · 初见",
+        hero: { badge: "☕ 咖啡厅", ...ART.cafe },
+        lines: {
+          junior: [
+            { en: "You are my mother's <w>friend</w>?", words:{friend:"朋友"}, zh:"你是我妈妈的朋友？", options:[
+              {text:"Yes. Nice to meet you.", correct:true},
+              {text:"No, I'm not a friend.", correct:false, comeback:"……我妈说你人不错，但听力好像不太行。"},
+              {text:"My mother has no friends.", correct:false, comeback:"……你这话让我怎么接。"}
+            ]},
+            { en: "I have no <w>time</w>. Let's <w>talk</w> fast.", words:{time:"时间",talk:"谈话",fast:"快速地"}, zh:"我没时间。我们快点聊。", options:[
+              {text:"Okay. What do you want to know?", correct:true},
+              {text:"Yes, let's walk.", correct:false, comeback:"talk 是聊天，不是 walk 走路。"},
+              {text:"I have no time too.", correct:false, comeback:"那我们是来互相看表的？"}
+            ]},
+            { en: "I like <w>coffee</w>. Do you want some?", words:{coffee:"咖啡",want:"想要"}, zh:"我喜欢咖啡。你要来点吗？", options:[
+              {text:"Yes, please. A latte.", correct:true},
+              {text:"No, I like tea better.", correct:true},
+              {text:"Yes, I am coffee.", correct:false, comeback:"……你是咖啡？那我要不要把你喝了。"}
+            ]},
+            { en: "What do you <w>do</w>? Are you a <w>teacher</w>?", words:{do:"做（工作）",teacher:"老师"}, zh:"你做什么工作？是老师吗？", options:[
+              {text:"Yes, I'm a teacher.", correct:true},
+              {text:"No, I'm a designer.", correct:true},
+              {text:"Yes, I do.", correct:false, comeback:"我问你做什么工作，不是问「你做不做」。"}
+            ]},
+            { en: "You are <w>late</w>. I don't like that.", words:{late:"迟到的",like:"喜欢"}, zh:"你迟到了。我不喜欢这样。", options:[
+              {text:"I'm sorry. The traffic was bad.", correct:true},
+              {text:"Sorry, it won't happen again.", correct:true},
+              {text:"Yes, I am late.", correct:false, comeback:"我知道你迟到了，我是在表达不满。"}
+            ]},
+            { en: "You are <w>nice</w>. Let's be <w>friends</w>.", words:{nice:"好的，友善的",friends:"朋友"}, zh:"你人不错。我们做朋友吧。", options:[
+              {text:"I'd like that.", correct:true},
+              {text:"Sure. Let's keep in touch.", correct:true},
+              {text:"Yes, I am nice.", correct:false, comeback:"……我是在夸你，不是让你自己夸自己。"}
+            ]}
+          ],
+          senior: [
+            { en: "So you're the one my mother <w>picked</w> for me?", words:{picked:"挑选（pick 的过去式）"}, zh:"你就是我妈给我挑的那个人？", options:[
+              {text:"Yes. Nice to meet you.", correct:true},
+              {text:"Yes, I picked up a coffee.", correct:false, comeback:"picked 是挑选，picked up 是拿起。你听力有问题？"},
+              {text:"Your mother picked me.", correct:false, comeback:"……这话听起来怪怪的。"}
+            ]},
+            { en: "I don't have much time. Let's <w>cut to the chase</w>.", words:{"cut to the chase":"直奔主题，不绕弯子"}, zh:"我时间不多，咱们直说吧。", options:[
+              {text:"Sure. Let's talk about the important stuff.", correct:true},
+              {text:"Sorry, I don't have a chase.", correct:false, comeback:"chase 是追逐。我让你直奔主题，不是让你追东西。"},
+              {text:"I like chasing.", correct:false, comeback:"……我们不是来玩追逐游戏的。"}
+            ]},
+            { en: "I <w>ordered</w> a black coffee. What about you?", words:{ordered:"点了（order 的过去式）","black coffee":"黑咖啡"}, zh:"我点了黑咖啡。你呢？", options:[
+              {text:"I'll have a cappuccino.", correct:true},
+              {text:"Same for me, please.", correct:true},
+              {text:"I don't drink black.", correct:false, comeback:"黑咖啡是咖啡的一种，不是颜色。"}
+            ]},
+            { en: "What do you do for a <w>living</w>?", words:{living:"生计，谋生手段"}, zh:"你是做什么工作谋生的？", options:[
+              {text:"I'm a marketing manager.", correct:true},
+              {text:"I work in finance.", correct:true},
+              {text:"I live in Beijing.", correct:false, comeback:"I asked what you do, not where you live. 我问的是职业。"}
+            ]},
+            { en: "I <w>value</w> <w>punctuality</w>. Being late is a bad <w>habit</w>.", words:{value:"重视",punctuality:"准时",habit:"习惯"}, zh:"我很看重准时。迟到是个坏习惯。", options:[
+              {text:"I understand. I'll be on time next time.", correct:true},
+              {text:"You're right. I apologize.", correct:true},
+              {text:"Yes, being late is bad.", correct:false, comeback:"……你是在附和我，还是在自我检讨？"}
+            ]},
+            { en: "Not bad. Let's <w>keep in touch</w>.", words:{"keep in touch":"保持联系"}, zh:"还不错。我们保持联系吧。", options:[
+              {text:"Sure. Here's my number.", correct:true},
+              {text:"I'd love to.", correct:true},
+              {text:"Sorry, don't touch me.", correct:false, comeback:"……touch 是触碰，keep in touch 是保持联系。"}
+            ]}
+          ],
+          cet4: [
+            { en: "I <w>assume</w> you know why we're here.", words:{assume:"假设，以为"}, zh:"我猜你知道我们为什么在这。", options:[
+              {text:"Yes. Our parents set this up.", correct:true},
+              {text:"I have a rough idea.", correct:true},
+              {text:"Sorry, I assume nothing.", correct:false, comeback:"assume 是「以为」。我不是让你假设什么。"}
+            ]},
+            { en: "My <w>schedule</w> is tight. Let's be <w>brief</w>.", words:{schedule:"日程，安排",brief:"简短的"}, zh:"我日程很紧，简短点。", options:[
+              {text:"Of course. I'll keep it short.", correct:true},
+              {text:"I'll get straight to the point.", correct:true},
+              {text:"Yes, I have a tight schedule too.", correct:false, comeback:"我在说我的日程，不是你的。"}
+            ]},
+            { en: "I'll have an <w>Americano</w>. <w>Feel free</w> to order.", words:{Americano:"美式咖啡","feel free":"随意，尽管"}, zh:"我要一杯美式。你随意点。", options:[
+              {text:"Thanks. I'll have a mocha.", correct:true},
+              {text:"I'll just have water, thanks.", correct:true},
+              {text:"I don't feel free.", correct:false, comeback:"feel free 是「随意」，不是问你自不自由。"}
+            ]},
+            { en: "What's your <w>profession</w>? And your <w>income</w>?", words:{profession:"职业",income:"收入"}, zh:"你的职业是什么？收入呢？", options:[
+              {text:"I'm an accountant. My income is stable.", correct:true},
+              {text:"I'd rather not discuss income on a first date.", correct:true},
+              {text:"My profession is income.", correct:false, comeback:"……职业和收入是两回事。"}
+            ]},
+            { en: "<w>Punctuality</w> <w>reflects</w> your <w>attitude</w> toward others.", words:{punctuality:"准时",reflects:"反映",attitude:"态度"}, zh:"准时反映你对他人的态度。", options:[
+              {text:"You're right. I'll do better.", correct:true},
+              {text:"I see your point. I apologize.", correct:true},
+              {text:"Attitude is everything.", correct:false, comeback:"……你是在背鸡汤吗？"}
+            ]},
+            { en: "You <w>exceeded</w> my <w>expectations</w>. I'll <w>arrange</w> a second date.", words:{exceeded:"超出",expectations:"预期",arrange:"安排"}, zh:"你超出了我的预期。我会安排第二次约会。", options:[
+              {text:"That's very kind of you to say.", correct:true},
+              {text:"I'll look forward to it.", correct:true},
+              {text:"Sorry, I didn't expect anything.", correct:false, comeback:"exceeded expectations 是超出预期。你理解反了。"}
+            ]}
+          ],
+          cet6: [
+            { en: "I'm <w>swamped</w>. This better be worth my time.", words:{swamped:"忙得不可开交"}, zh:"我忙得不可开交。最好值得我花时间。", options:[
+              {text:"I'll get straight to the point.", correct:true},
+              {text:"I promise it will be worth it.", correct:true},
+              {text:"Sorry, I don't have a swamp.", correct:false, comeback:"swamp 是沼泽，swamped 是忙疯了。查一下词典。"}
+            ]},
+            { en: "Let's <w>cut to the chase</w>. What do you <w>bring to the table</w>?", words:{"cut to the chase":"直奔主题","bring to the table":"提供价值"}, zh:"直说吧。你能带来什么？", options:[
+              {text:"I'm independent and I'm a good listener.", correct:true},
+              {text:"I have a stable career and a clear plan.", correct:true},
+              {text:"I brought a table.", correct:false, comeback:"bring to the table 是比喻，指你的价值。不是真搬桌子。"}
+            ]},
+            { en: "I'll have a <w>double espresso</w>. And you?", words:{"double espresso":"双份浓缩咖啡"}, zh:"我要双份浓缩。你呢？", options:[
+              {text:"A flat white, please.", correct:true},
+              {text:"Just water, thank you.", correct:true},
+              {text:"Yes, I am espresso.", correct:false, comeback:"……你是咖啡成精了？"}
+            ]},
+            { en: "Your <w>profession</w> and <w>annual income</w>, please.", words:{profession:"职业","annual income":"年收入"}, zh:"说说你的职业和年收入。", options:[
+              {text:"I'm a consultant. That's a bit personal, though.", correct:true},
+              {text:"I work in tech. Income is private, if you don't mind.", correct:true},
+              {text:"My annual income is profession.", correct:false, comeback:"……这两者不能划等号。"}
+            ]},
+            { en: "I have <w>zero tolerance</w> for <w>tardiness</w>.", words:{"zero tolerance":"零容忍",tardiness:"迟到，拖沓"}, zh:"我对迟到零容忍。", options:[
+              {text:"Understood. I'll be punctual.", correct:true},
+              {text:"Noted. It won't happen again.", correct:true},
+              {text:"I have zero tolerance too.", correct:false, comeback:"……那咱俩今天都迟到了？"}
+            ]},
+            { en: "You're not <w>hopeless</w> after all. I'm <w>impressed</w>.", words:{hopeless:"没希望的",impressed:"印象深刻的"}, zh:"你也不是没救。我 impressed。", options:[
+              {text:"Thank you. I'm glad I could surprise you.", correct:true},
+              {text:"I appreciate that.", correct:true},
+              {text:"Sorry, I don't have hope.", correct:false, comeback:"hopeless 是「没希望的」。我说你不是没救，是夸你。"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "江边 · 告别",
+        hero: { badge: "🌙 江边", ...ART.riverside },
+        lines: {
+          junior: [
+            { en: "You are <w>nice</w>. Let's <w>meet</w> again.", words:{nice:"好的，友善的",meet:"见面"}, zh:"你人不错。再见面吧。", options:[
+              {text:"I'd love to.", correct:true},
+              {text:"Sure. When?", correct:true},
+              {text:"Yes, you are nice too.", correct:false, comeback:"我是说再见面，不是互相夸。"}
+            ]},
+            { en: "I will <w>call</w> you. Good <w>night</w>.", words:{call:"打电话",night:"夜晚"}, zh:"我会打给你。晚安。", options:[
+              {text:"Good night. Talk soon.", correct:true},
+              {text:"I'll wait for your call.", correct:true},
+              {text:"I don't have a phone.", correct:false, comeback:"……你认真的？"}
+            ]},
+            { en: "Do you like this <w>river</w>? It's <w>beautiful</w>.", words:{river:"河流",beautiful:"美丽的"}, zh:"你喜欢这条江吗？很美。", options:[
+              {text:"Yes, the view is lovely.", correct:true},
+              {text:"It's my favorite place to walk.", correct:true},
+              {text:"Yes, I like water.", correct:false, comeback:"……我问的是江，不是所有水。"}
+            ]},
+            { en: "I have a <w>car</w>. Let me <w>drive</w> you <w>home</w>.", words:{car:"车",drive:"开车送",home:"家"}, zh:"我有车。让我送你回家。", options:[
+              {text:"That's very kind. Thank you.", correct:true},
+              {text:"Sure, if it's not too much trouble.", correct:true},
+              {text:"Yes, I have a home.", correct:false, comeback:"……我当然知道你有家。我是说送你回去。"}
+            ]},
+            { en: "Tomorrow is <w>Saturday</w>. Are you <w>free</w>?", words:{Saturday:"星期六",free:"有空的"}, zh:"明天是周六。你有空吗？", options:[
+              {text:"Yes, I'm free.", correct:true},
+              {text:"I have plans, but I can change them.", correct:true},
+              {text:"Yes, I am free of charge.", correct:false, comeback:"free 在这里是「有空」，不是「免费」。"}
+            ]},
+            { en: "Goodbye. See you <w>soon</w>.", words:{goodbye:"再见",soon:"很快"}, zh:"再见。很快见。", options:[
+              {text:"See you soon.", correct:true},
+              {text:"Take care.", correct:true},
+              {text:"Yes, I see you.", correct:false, comeback:"see you soon 是「回头见」，不是「我看见你了」。"}
+            ]}
+          ],
+          senior: [
+            { en: "Not bad. You <w>passed</w>.", words:{passed:"通过，合格"}, zh:"还不错。你及格了。", options:[
+              {text:"Does that mean a second date?", correct:true},
+              {text:"I'm glad to hear that.", correct:true},
+              {text:"Thank you, I passed the exam.", correct:false, comeback:"这不是考试。是我在评价你。"}
+            ]},
+            { en: "Let's <w>keep in touch</w>.", words:{"keep in touch":"保持联系"}, zh:"我们保持联系吧。", options:[
+              {text:"Sure. Here's my number.", correct:true},
+              {text:"I'd like that.", correct:true},
+              {text:"Sorry, don't touch me.", correct:false, comeback:"……touch 是触碰，keep in touch 是保持联系。"}
+            ]},
+            { en: "The <w>view</w> is <w>stunning</w>, isn't it?", words:{view:"景色",stunning:"惊艳的"}, zh:"景色很惊艳，对吧？", options:[
+              {text:"It really is. I love the river at night.", correct:true},
+              {text:"Absolutely. The lights are beautiful.", correct:true},
+              {text:"Yes, the view is stunning me.", correct:false, comeback:"stunning 是「惊艳的」，不是动词「击晕」。"}
+            ]},
+            { en: "I can give you a <w>ride</w>. Where do you <w>live</w>?", words:{ride:"搭车，顺路送",live:"住"}, zh:"我可以送你。你住哪？", options:[
+              {text:"I live near the park.", correct:true},
+              {text:"That's kind, but I can take a taxi.", correct:true},
+              {text:"I live in a house.", correct:false, comeback:"……我知道你住在房子里。我问的是位置。"}
+            ]},
+            { en: "Are you <w>available</w> this <w>weekend</w>?", words:{available:"有空的",weekend:"周末"}, zh:"这个周末你有空吗？", options:[
+              {text:"Yes, I'm free on Saturday.", correct:true},
+              {text:"I might be. Let me check.", correct:true},
+              {text:"Yes, I'm available for purchase.", correct:false, comeback:"available 在这里是「有空」，不是「可购买」。"}
+            ]},
+            { en: "I'll <w>text</w> you. Don't <w>keep me waiting</w>.", words:{text:"发短信","keep me waiting":"让我等"}, zh:"我会给你发消息。别让我等。", options:[
+              {text:"I'll reply right away.", correct:true},
+              {text:"You won't have to wait long.", correct:true},
+              {text:"I'll keep you waiting.", correct:false, comeback:"……你是在挑衅我吗？"}
+            ]}
+          ],
+          cet4: [
+            { en: "You <w>exceeded</w> my <w>expectations</w>.", words:{exceeded:"超出",expectations:"预期"}, zh:"你超出了我的预期。", options:[
+              {text:"That's very kind of you to say.", correct:true},
+              {text:"I'm glad to hear that.", correct:true},
+              {text:"Sorry, I didn't expect anything.", correct:false, comeback:"exceeded expectations 是超出预期。你理解反了。"}
+            ]},
+            { en: "I'll <w>arrange</w> a second date.", words:{arrange:"安排"}, zh:"我会安排第二次约会。", options:[
+              {text:"I'll look forward to it.", correct:true},
+              {text:"That sounds great.", correct:true},
+              {text:"Yes, I like arrangements.", correct:false, comeback:"arrange 是动词「安排」。不是让你喜欢安排这件事。"}
+            ]},
+            { en: "The <w>scenery</w> here is quite <w>impressive</w>.", words:{scenery:"风景",impressive:"令人印象深刻的"}, zh:"这里的风景相当令人印象深刻。", options:[
+              {text:"I agree. The river looks beautiful tonight.", correct:true},
+              {text:"It's my favorite spot in the city.", correct:true},
+              {text:"Yes, I'm impressed by you.", correct:false, comeback:"我在说风景，不是说你。"}
+            ]},
+            { en: "Allow me to <w>offer</w> you a <w>ride</w> home.", words:{allow:"允许",offer:"提供",ride:"搭车"}, zh:"请允许我送你回家。", options:[
+              {text:"That's very thoughtful. Thank you.", correct:true},
+              {text:"I appreciate the offer, but I can manage.", correct:true},
+              {text:"You may allow me.", correct:false, comeback:"……这话逻辑不对。我是问你要不要搭车。"}
+            ]},
+            { en: "Are you <w>available</w> this weekend? I'd like to see you again.", words:{available:"有空的",weekend:"周末"}, zh:"这周末你有空吗？我想再见你。", options:[
+              {text:"Yes, I'd like that too.", correct:true},
+              {text:"I'm free on Sunday.", correct:true},
+              {text:"I'm available at the store.", correct:false, comeback:"available 在这里是「有空」，不是在商店里上架。"}
+            ]},
+            { en: "I'll <w>contact</w> you soon. Don't <w>disappoint</w> me.", words:{contact:"联系",disappoint:"让……失望"}, zh:"我会尽快联系你。别让我失望。", options:[
+              {text:"I won't. Talk soon.", correct:true},
+              {text:"I'll do my best.", correct:true},
+              {text:"I will disappoint you.", correct:false, comeback:"……你是在提前打预防针吗？"}
+            ]}
+          ],
+          cet6: [
+            { en: "You're not <w>hopeless</w> after all. I'm <w>impressed</w>.", words:{hopeless:"没希望的",impressed:"印象深刻的"}, zh:"你也不是没救。我 impressed。", options:[
+              {text:"Thank you. I'm glad I could surprise you.", correct:true},
+              {text:"I appreciate the compliment.", correct:true},
+              {text:"Sorry, I don't have hope.", correct:false, comeback:"hopeless 是「没希望的」。我说你不是没救，是夸你。"}
+            ]},
+            { en: "I'll <w>have my assistant</w> contact yours.", words:{"have my assistant":"让我的助理"}, zh:"我会让助理联系你的助理。", options:[
+              {text:"I'll tell my assistant to expect the call.", correct:true},
+              {text:"I don't have an assistant, but you can call me directly.", correct:true},
+              {text:"I don't have an assistant.", correct:false, comeback:"……那你自己接电话吧。"}
+            ]},
+            { en: "This view is <w>breathtaking</w>. Don't you <w>agree</w>?", words:{breathtaking:"令人屏息的",agree:"同意"}, zh:"这景色令人屏息。你同意吗？", options:[
+              {text:"Absolutely. It takes my breath away.", correct:true},
+              {text:"I couldn't agree more.", correct:true},
+              {text:"Yes, I agree with the view.", correct:false, comeback:"……你跟风景达成协议了？"}
+            ]},
+            { en: "I can <w>arrange transportation</w>. Where's your <w>residence</w>?", words:{"arrange transportation":"安排交通",residence:"住所"}, zh:"我可以安排车。你住哪？", options:[
+              {text:"I live in the Riverside District.", correct:true},
+              {text:"That's generous, but I'll take a cab.", correct:true},
+              {text:"My residence is transportation.", correct:false, comeback:"……住所和交通是两码事。"}
+            ]},
+            { en: "Are you available for dinner this weekend? I'd <w>appreciate</w> your <w>company</w>.", words:{available:"有空的",appreciate:"感激",company:"陪伴"}, zh:"这周末有空吃晚饭吗？我会很感激你的陪伴。", options:[
+              {text:"I'd be happy to join you.", correct:true},
+              {text:"I'm free on Saturday evening.", correct:true},
+              {text:"I appreciate my company too.", correct:false, comeback:"……company 在这里是「陪伴」，不是「公司」。"}
+            ]},
+            { en: "I'll be <w>in touch</w>. Don't <w>keep me waiting</w> too long.", words:{"be in touch":"保持联系","keep me waiting":"让我等"}, zh:"我会联系你。别让我等太久。", options:[
+              {text:"I'll reply as soon as possible.", correct:true},
+              {text:"You'll hear from me soon.", correct:true},
+              {text:"I'll keep you waiting.", correct:false, comeback:"……你是在故意惹我？"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "电影院 · 约会",
+        hero: { badge: "🎬 电影院", ...ART.cinema },
+        lines: {
+          junior: [
+            { en: "I like <w>movies</w>. What about you?", words:{movies:"电影"}, zh:"我喜欢电影。你呢？", options:[
+              {text:"Yes, I love movies.", correct:true},
+              {text:"I prefer books, but movies are fine.", correct:true},
+              {text:"Yes, I am a movie.", correct:false, comeback:"……你是电影？那我该买票看你？"}
+            ]},
+            { en: "The <w>ticket</w> is for 7 o'clock.", words:{ticket:"票"}, zh:"票是七点的。", options:[
+              {text:"Great, let's go.", correct:true},
+              {text:"I'll be there on time.", correct:true},
+              {text:"Yes, seven tickets.", correct:false, comeback:"……我只有两张票。"}
+            ]},
+            { en: "Do you want <w>popcorn</w>?", words:{popcorn:"爆米花"}, zh:"你要爆米花吗？", options:[
+              {text:"Yes, please.", correct:true},
+              {text:"No, thanks. I'm good.", correct:true},
+              {text:"Yes, I am popcorn.", correct:false, comeback:"……你是爆米花成精了？"}
+            ]},
+            { en: "This movie is <w>funny</w>.", words:{funny:"有趣的，好笑的"}, zh:"这部电影很有趣。", options:[
+              {text:"I agree, it's great.", correct:true},
+              {text:"Yes, I'm laughing a lot.", correct:true},
+              {text:"No, I am funny.", correct:false, comeback:"……我在说电影，不是说你。"}
+            ]},
+            { en: "The movie <w>ends</w> at 9.", words:{ends:"结束"}, zh:"电影九点结束。", options:[
+              {text:"Let's get dinner after.", correct:true},
+              {text:"Okay, see you then.", correct:true},
+              {text:"Yes, it ends.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "I had a <w>good time</w>.", words:{"good time":"愉快的时光"}, zh:"我今晚很愉快。", options:[
+              {text:"Me too. Let's do it again.", correct:true},
+              {text:"I had a good time too.", correct:true},
+              {text:"Yes, time is good.", correct:false, comeback:"……你这话回得也太机械了。"}
+            ]}
+          ],
+          senior: [
+            { en: "I <w>booked</w> the tickets in <w>advance</w>.", words:{booked:"预订",advance:"提前"}, zh:"我提前订了票。", options:[
+              {text:"That's thoughtful. Thank you.", correct:true},
+              {text:"Great. Which row?", correct:true},
+              {text:"Yes, I have tickets.", correct:false, comeback:"……我是说我订了，不是问你有没有。"}
+            ]},
+            { en: "The <w>plot</w> is quite <w>predictable</w>.", words:{plot:"情节",predictable:"可预测的"}, zh:"情节挺容易猜的。", options:[
+              {text:"I agree. It's a bit cliché.", correct:true},
+              {text:"Maybe, but I still enjoy it.", correct:true},
+              {text:"Yes, I predicted it.", correct:false, comeback:"……你是在炫耀你聪明？"}
+            ]},
+            { en: "Would you like some <w>popcorn</w> or a <w>drink</w>?", words:{popcorn:"爆米花",drink:"饮料"}, zh:"你要爆米花还是饮料？", options:[
+              {text:"Popcorn, please.", correct:true},
+              {text:"Just water, thanks.", correct:true},
+              {text:"Yes, I would like.", correct:false, comeback:"……「would like」后面要接东西。你到底要什么？"}
+            ]},
+            { en: "The <w>special effects</w> were <w>impressive</w>.", words:{"special effects":"特效",impressive:"令人印象深刻的"}, zh:"特效很 impressive。", options:[
+              {text:"They really were.", correct:true},
+              {text:"I loved the action scenes.", correct:true},
+              {text:"Yes, I am impressive.", correct:false, comeback:"……我在说特效，不是说你。"}
+            ]},
+            { en: "The movie <w>lasts</w> two hours.", words:{lasts:"持续"}, zh:"电影长达两小时。", options:[
+              {text:"That's fine. I have time.", correct:true},
+              {text:"A bit long, but okay.", correct:true},
+              {text:"Yes, two hours is long.", correct:false, comeback:"……你是在附和我，还是在抱怨？"}
+            ]},
+            { en: "I <w>enjoyed</w> your <w>company</w> tonight.", words:{enjoyed:"享受",company:"陪伴"}, zh:"我今晚很享受你的陪伴。", options:[
+              {text:"I enjoyed yours too.", correct:true},
+              {text:"That's sweet. Thank you.", correct:true},
+              {text:"Yes, I have company.", correct:false, comeback:"……company 在这里是「陪伴」，不是「公司」。"}
+            ]}
+          ],
+          cet4: [
+            { en: "I've <w>reserved</w> seats in the <w>back row</w>.", words:{reserved:"预订","back row":"后排"}, zh:"我订了后排的座位。", options:[
+              {text:"Perfect. I like the back row.", correct:true},
+              {text:"Thanks for arranging that.", correct:true},
+              {text:"Yes, I reserved seats.", correct:false, comeback:"……是我订的，不是你订的。"}
+            ]},
+            { en: "The <w>plot</w> is somewhat <w>predictable</w>.", words:{plot:"情节",predictable:"可预测的"}, zh:"情节有点好猜。", options:[
+              {text:"I agree. It's a bit formulaic.", correct:true},
+              {text:"Maybe, but the acting is good.", correct:true},
+              {text:"Yes, I predicted the plot.", correct:false, comeback:"……你是在自夸？"}
+            ]},
+            { en: "Shall I get you some <w>refreshments</w>?", words:{refreshments:"茶点，饮料"}, zh:"我去给你买点饮料零食？", options:[
+              {text:"Yes, please. Some water.", correct:true},
+              {text:"That's kind. I'll have popcorn.", correct:true},
+              {text:"Yes, I am refreshed.", correct:false, comeback:"refreshments 是「茶点」，不是让你说自己精神焕发。"}
+            ]},
+            { en: "The <w>cinematography</w> is <w>stunning</w>.", words:{cinematography:"摄影",stunning:"惊艳的"}, zh:"摄影非常惊艳。", options:[
+              {text:"It really is. Beautiful shots.", correct:true},
+              {text:"I noticed that too.", correct:true},
+              {text:"Yes, I am stunning.", correct:false, comeback:"……我在说摄影，不是说你。"}
+            ]},
+            { en: "The film <w>runs</w> for two hours.", words:{runs:"持续（run 的三单）"}, zh:"这部电影时长两小时。", options:[
+              {text:"That's reasonable.", correct:true},
+              {text:"Fine with me.", correct:true},
+              {text:"Yes, I can run.", correct:false, comeback:"……run 在这里是「持续」，不是「跑步」。"}
+            ]},
+            { en: "I <w>thoroughly enjoyed</w> the evening.", words:{thoroughly:"完全地",enjoyed:"享受"}, zh:"我今晚非常享受。", options:[
+              {text:"So did I. Thank you.", correct:true},
+              {text:"I'm glad to hear that.", correct:true},
+              {text:"Yes, I am thoroughly.", correct:false, comeback:"……thoroughly 是「完全地」，不是让你自称。"}
+            ]}
+          ],
+          cet6: [
+            { en: "I <w>secured</w> <w>premium</w> seats in advance.", words:{secured:"获得",premium:"高级的"}, zh:"我提前拿到了高级座位。", options:[
+              {text:"Impressive. Thank you.", correct:true},
+              {text:"That's very thoughtful of you.", correct:true},
+              {text:"Yes, I secured seats.", correct:false, comeback:"……是我secured的，不是你。"}
+            ]},
+            { en: "The <w>narrative</w> was rather <w>formulaic</w>.", words:{narrative:"叙事",formulaic:"公式化的"}, zh:"叙事挺公式化的。", options:[
+              {text:"I agree. It lacked originality.", correct:true},
+              {text:"Maybe, but I still liked it.", correct:true},
+              {text:"Yes, I am formulaic.", correct:false, comeback:"……我在说电影叙事，不是说你。"}
+            ]},
+            { en: "May I <w>tempt</w> you with some <w>refreshments</w>?", words:{tempt:"诱惑，吸引",refreshments:"茶点"}, zh:"我拿点零食饮料吸引你一下？", options:[
+              {text:"You may. Popcorn, please.", correct:true},
+              {text:"I'd love some water.", correct:true},
+              {text:"Yes, I am tempted.", correct:false, comeback:"……你是在汇报心理状态？"}
+            ]},
+            { en: "The <w>cinematography</w> was absolutely <w>breathtaking</w>.", words:{cinematography:"摄影",breathtaking:"令人屏息的"}, zh:"摄影绝对令人屏息。", options:[
+              {text:"It was. Every shot was beautiful.", correct:true},
+              {text:"I couldn't agree more.", correct:true},
+              {text:"Yes, I am breathtaking.", correct:false, comeback:"……我在说摄影，不是说你。"}
+            ]},
+            { en: "The <w>runtime</w> is roughly two hours.", words:{runtime:"时长"}, zh:"片长大约两小时。", options:[
+              {text:"That's fine by me.", correct:true},
+              {text:"A bit long, but I don't mind.", correct:true},
+              {text:"Yes, I can run.", correct:false, comeback:"……runtime 是「时长」，不是让你说你会跑。"}
+            ]},
+            { en: "I <w>thoroughly</w> enjoyed your <w>company</w> this evening.", words:{thoroughly:"完全地",company:"陪伴"}, zh:"我今晚非常享受你的陪伴。", options:[
+              {text:"I feel the same way.", correct:true},
+              {text:"That means a lot. Thank you.", correct:true},
+              {text:"Yes, I have company.", correct:false, comeback:"……company 在这里是「陪伴」，不是「公司」。"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "画廊 · 艺术品味",
+        hero: { badge: "🖼️ 画廊", ...ART.gallery },
+        lines: {
+          junior: [
+            { en: "This <w>painting</w> is very <w>beautiful</w>.", words:{painting:"画",beautiful:"美丽的"}, zh:"这幅画很美。", options:[
+              {text:"Yes, I love the colors.", correct:true},
+              {text:"It really is. I like it too.", correct:true},
+              {text:"Yes, I am beautiful.", correct:false, comeback:"……我在说画，不是说你。"}
+            ]},
+            { en: "Do you like <w>art</w>?", words:{art:"艺术"}, zh:"你喜欢艺术吗？", options:[
+              {text:"Yes, I do.", correct:true},
+              {text:"A little. I'm still learning.", correct:true},
+              {text:"Yes, I am art.", correct:false, comeback:"……你是艺术？那我要不要把你挂在墙上。"}
+            ]},
+            { en: "The <w>color</w> is very <w>bright</w>.", words:{color:"颜色",bright:"明亮的"}, zh:"颜色很亮。", options:[
+              {text:"I agree. It's so vivid.", correct:true},
+              {text:"Yes, it catches the eye.", correct:true},
+              {text:"Yes, I am bright.", correct:false, comeback:"……我在说颜色，不是说你。"}
+            ]},
+            { en: "I like this <w>picture</w>.", words:{picture:"图画"}, zh:"我喜欢这幅画。", options:[
+              {text:"Me too. It's my favorite.", correct:true},
+              {text:"It's nice, but I prefer the other one.", correct:true},
+              {text:"Yes, I like pictures.", correct:false, comeback:"……你是在陈述你一般喜欢画？"}
+            ]},
+            { en: "Let's take a <w>photo</w> here.", words:{photo:"照片"}, zh:"我们在这拍张照吧。", options:[
+              {text:"Sure. Good idea.", correct:true},
+              {text:"I'd love to.", correct:true},
+              {text:"Yes, I have a photo.", correct:false, comeback:"……我是说拍一张，不是问你有没有。"}
+            ]},
+            { en: "I had <w>fun</w> today. Let's <w>meet</w> again.", words:{fun:"乐趣",meet:"见面"}, zh:"我今天很愉快。再见面吧。", options:[
+              {text:"I'd love to.", correct:true},
+              {text:"Me too. Same time next week?", correct:true},
+              {text:"Yes, I had fun.", correct:false, comeback:"……你是在复述我的话？"}
+            ]}
+          ],
+          senior: [
+            { en: "This <w>gallery</w> is quite <w>impressive</w>.", words:{gallery:"画廊",impressive:"印象深刻的"}, zh:"这家画廊挺 impressive 的。", options:[
+              {text:"I agree. It has a great collection.", correct:true},
+              {text:"Yes, I've wanted to come here for a while.", correct:true},
+              {text:"Yes, I am impressive.", correct:false, comeback:"……我在说画廊，不是说你。"}
+            ]},
+            { en: "The <w>artist</w> is very <w>talented</w>.", words:{artist:"艺术家",talented:"有天赋的"}, zh:"这位艺术家很有天赋。", options:[
+              {text:"Absolutely. The work is stunning.", correct:true},
+              {text:"I'm a big fan of their work.", correct:true},
+              {text:"Yes, I am talented.", correct:false, comeback:"……我在说艺术家，不是说你。"}
+            ]},
+            { en: "I <w>appreciate</w> modern art.", words:{appreciate:"欣赏"}, zh:"我欣赏现代艺术。", options:[
+              {text:"So do I. It's thought-provoking.", correct:true},
+              {text:"I'm more into classical art, actually.", correct:true},
+              {text:"Yes, you appreciate.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "What's your <w>favorite</w> piece?", words:{favorite:"最喜欢的"}, zh:"你最喜欢哪件作品？", options:[
+              {text:"The one by the window.", correct:true},
+              {text:"I like the abstract one on the left.", correct:true},
+              {text:"Yes, I have a favorite.", correct:false, comeback:"……我是问哪件，不是问你有没有。"}
+            ]},
+            { en: "The <w>colors</w> are so <w>vivid</w>.", words:{colors:"色彩",vivid:"鲜艳的"}, zh:"色彩非常鲜艳。", options:[
+              {text:"They really are. So bold.", correct:true},
+              {text:"I love how vibrant they are.", correct:true},
+              {text:"Yes, I am vivid.", correct:false, comeback:"……我在说色彩，不是说你。"}
+            ]},
+            { en: "Shall we <w>grab</w> a coffee after?", words:{grab:"去喝（口语）"}, zh:"逛完去喝杯咖啡？", options:[
+              {text:"Sounds great.", correct:true},
+              {text:"I'd like that.", correct:true},
+              {text:"Yes, I can grab.", correct:false, comeback:"……grab a coffee 是「去喝咖啡」，不是让你说自己会抓。"}
+            ]}
+          ],
+          cet4: [
+            { en: "This <w>exhibition</w> is quite <w>remarkable</w>.", words:{exhibition:"展览",remarkable:"卓越的"}, zh:"这个展览相当出色。", options:[
+              {text:"I agree. The curation is excellent.", correct:true},
+              {text:"It really is. I'm impressed.", correct:true},
+              {text:"Yes, I am remarkable.", correct:false, comeback:"……我在说展览，不是说你。"}
+            ]},
+            { en: "The artist's <w>technique</w> is <w>unique</w>.", words:{technique:"技法",unique:"独特的"}, zh:"这位艺术家的技法很独特。", options:[
+              {text:"Absolutely. I've never seen anything like it.", correct:true},
+              {text:"Yes, it's very distinctive.", correct:true},
+              {text:"Yes, I am unique.", correct:false, comeback:"……我在说技法，不是说你。"}
+            ]},
+            { en: "I have a <w>preference</w> for <w>abstract</w> art.", words:{preference:"偏好",abstract:"抽象的"}, zh:"我偏爱抽象艺术。", options:[
+              {text:"I can see why. It's expressive.", correct:true},
+              {text:"I'm more into realism, personally.", correct:true},
+              {text:"Yes, you have a preference.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Which piece <w>appeals</w> to you most?", words:{appeals:"吸引"}, zh:"哪件作品最吸引你？", options:[
+              {text:"The large one in the center.", correct:true},
+              {text:"I like the one with warm tones.", correct:true},
+              {text:"Yes, it appeals.", correct:false, comeback:"……我是问哪件，不是问你它吸不吸引。"}
+            ]},
+            { en: "The <w>composition</w> is quite <w>striking</w>.", words:{composition:"构图",striking:"引人注目的"}, zh:"构图相当引人注目。", options:[
+              {text:"I agree. It draws the eye.", correct:true},
+              {text:"Yes, it's very bold.", correct:true},
+              {text:"Yes, I am striking.", correct:false, comeback:"……我在说构图，不是说你。"}
+            ]},
+            { en: "Shall we continue this over <w>dinner</w>?", words:{dinner:"晚餐"}, zh:"我们边吃晚饭边继续聊？", options:[
+              {text:"I'd love to.", correct:true},
+              {text:"That sounds lovely.", correct:true},
+              {text:"Yes, I have dinner.", correct:false, comeback:"……我是说一起吃晚饭，不是问你有没有晚饭。"}
+            ]}
+          ],
+          cet6: [
+            { en: "This <w>curated</w> exhibition is quite <w>exquisite</w>.", words:{curated:"策划的",exquisite:"精致的"}, zh:"这个策展相当精致。", options:[
+              {text:"I agree. Every piece is thoughtfully placed.", correct:true},
+              {text:"It really is. The curation is impeccable.", correct:true},
+              {text:"Yes, I am exquisite.", correct:false, comeback:"……我在说展览，不是说你。"}
+            ]},
+            { en: "The artist's <w>craftsmanship</w> is <w>impeccable</w>.", words:{craftsmanship:"工艺",impeccable:"无可挑剔的"}, zh:"这位艺术家的工艺无可挑剔。", options:[
+              {text:"Absolutely. The attention to detail is remarkable.", correct:true},
+              {text:"I couldn't agree more.", correct:true},
+              {text:"Yes, I am impeccable.", correct:false, comeback:"……我在说工艺，不是说你。"}
+            ]},
+            { en: "I'm <w>drawn to</w> the <w>avant-garde</w> pieces.", words:{"drawn to":"被吸引","avant-garde":"前卫的"}, zh:"我被前卫的作品吸引。", options:[
+              {text:"I can see why. They're thought-provoking.", correct:true},
+              {text:"I'm more drawn to the classical ones.", correct:true},
+              {text:"Yes, you are drawn.", correct:false, comeback:"……drawn to 是「被吸引」，不是让你说自己被画。"}
+            ]},
+            { en: "Which piece <w>resonates</w> with you most?", words:{resonates:"共鸣"}, zh:"哪件作品最能引起你的共鸣？", options:[
+              {text:"The one on the far wall.", correct:true},
+              {text:"I'm drawn to the one with the deep blues.", correct:true},
+              {text:"Yes, it resonates.", correct:false, comeback:"……我是问哪件，不是问你它共不共鸣。"}
+            ]},
+            { en: "The <w>juxtaposition</w> of colors is <w>mesmerizing</w>.", words:{juxtaposition:"并置",mesmerizing:"迷人的"}, zh:"色彩的并置很迷人。", options:[
+              {text:"It really is. So striking.", correct:true},
+              {text:"Yes, the contrast is beautiful.", correct:true},
+              {text:"Yes, I am mesmerizing.", correct:false, comeback:"……我在说色彩，不是说你。"}
+            ]},
+            { en: "Shall we <w>proceed</w> to dinner?", words:{proceed:"继续前往"}, zh:"我们接着去吃晚饭？", options:[
+              {text:"That would be lovely.", correct:true},
+              {text:"I'd be delighted.", correct:true},
+              {text:"Yes, I can proceed.", correct:false, comeback:"……proceed to 是「前往」，不是让你说自己能前进。"}
+            ]}
+          ]
+        }
+      }
+    ]
+  },
+
+  stranger: {
+    name: "路人", icon: "🚶",
+    desc: "街头偶遇，你撞了顾总一下，他的西装很贵",
+    scenes: [
+      {
+        title: "国贸街头 · 碰撞",
+        hero: { badge: "🏙️ 街头", ...ART.street },
+        lines: {
+          junior: [
+            { en: "<w>Watch</w> out! You <w>hit</w> me.", words:{watch:"注意看（动词）",hit:"撞到"}, zh:"小心！你撞到我了。", options:[
+              {text:"Oh no, I'm so sorry.", correct:true},
+              {text:"I'm really sorry. Are you okay?", correct:true},
+              {text:"Yes, I'm watching TV.", correct:false, comeback:"我说的是看路，不是看电视。"}
+            ]},
+            { en: "My <w>coat</w> is <w>new</w>. It's <w>expensive</w>.", words:{coat:"外套",new:"新的",expensive:"贵的"}, zh:"我的外套是新的，很贵。", options:[
+              {text:"I'm really sorry. I'll pay for it.", correct:true},
+              {text:"I apologize. I'll cover the cleaning.", correct:true},
+              {text:"Yes, it's very new.", correct:false, comeback:"我是在说你弄坏了它，不是在跟你讨论新旧。"}
+            ]},
+            { en: "I'm sorry? <w>Say</w> it again.", words:{say:"说"}, zh:"你说什么？再说一遍。", options:[
+              {text:"I said I'm sorry.", correct:true},
+              {text:"I apologize. It was my fault.", correct:true},
+              {text:"I said nothing.", correct:false, comeback:"你刚刚明明说话了。"}
+            ]},
+            { en: "Do you have <w>money</w>? <w>Pay</w> for it.", words:{money:"钱",pay:"支付"}, zh:"你有钱吗？赔吧。", options:[
+              {text:"Yes, I'll pay for the cleaning.", correct:true},
+              {text:"I can pay for the damage.", correct:true},
+              {text:"Yes, I have money.", correct:false, comeback:"我知道你有钱。我是让你赔。"}
+            ]},
+            { en: "What's your <w>name</w>? Give me your <w>phone</w>.", words:{name:"名字",phone:"电话"}, zh:"你叫什么？把电话给我。", options:[
+              {text:"My name is Li. Here's my number.", correct:true},
+              {text:"I'm Wang. I'll give you my contact.", correct:true},
+              {text:"My name is phone.", correct:false, comeback:"……名字和电话不是一回事。"}
+            ]},
+            { en: "Okay. Be <w>careful</w> <w>next time</w>.", words:{careful:"小心的","next time":"下次"}, zh:"行吧。下次小心点。", options:[
+              {text:"I will. Thank you.", correct:true},
+              {text:"I'm sorry again. Have a good day.", correct:true},
+              {text:"Yes, I am careful.", correct:false, comeback:"……我是让你下次小心，不是问你小不小心。"}
+            ]}
+          ],
+          senior: [
+            { en: "<w>Watch</w> where you're going.", words:{watch:"注意看（动词）"}, zh:"看着点路。", options:[
+              {text:"Sorry, my bad.", correct:true},
+              {text:"I apologize. I wasn't looking.", correct:true},
+              {text:"I don't have a watch.", correct:false, comeback:"watch 这里是动词。你听力真的堪忧。"}
+            ]},
+            { en: "You <w>scratched</w> my <w>suit</w>.", words:{scratched:"刮花",suit:"西装"}, zh:"你把我的西装刮花了。", options:[
+              {text:"I'm so sorry. I'll pay for it.", correct:true},
+              {text:"I apologize. I'll cover the cost.", correct:true},
+              {text:"Sorry, I don't have a scratch.", correct:false, comeback:"scratch 是划痕，不是个东西。"}
+            ]},
+            { en: "Do you know <w>who</w> I am?", words:{who:"谁"}, zh:"你知道我是谁吗？", options:[
+              {text:"I'm sorry, I don't.", correct:true},
+              {text:"No, but I apologize anyway.", correct:true},
+              {text:"Yes, you are who.", correct:false, comeback:"……你是在用疑问词回答我？"}
+            ]},
+            { en: "This suit <w>costs</w> a lot. You should pay for the <w>cleaning</w>.", words:{costs:"花费（cost 的三单）",cleaning:"清洗"}, zh:"这西装很贵。你该付清洗费。", options:[
+              {text:"Of course. I'll cover the cleaning.", correct:true},
+              {text:"I'll pay for it right away.", correct:true},
+              {text:"Yes, it costs a lot.", correct:false, comeback:"我知道它贵。我是让你赔。"}
+            ]},
+            { en: "Give me your <w>number</w>. My assistant will <w>contact</w> you.", words:{number:"号码",contact:"联系"}, zh:"给我你的号码。我的助理会联系你。", options:[
+              {text:"Here's my number.", correct:true},
+              {text:"Sure, let me write it down.", correct:true},
+              {text:"My assistant will contact you.", correct:false, comeback:"……我在要你的号码，不是让我的助理联系你。"}
+            ]},
+            { en: "Fine. Be <w>careful</w> next time.", words:{careful:"小心的"}, zh:"行吧。下次小心点。", options:[
+              {text:"I will. Thank you.", correct:true},
+              {text:"I'm sorry again.", correct:true},
+              {text:"Yes, I am careful.", correct:false, comeback:"……我是让你下次小心，不是问你小不小心。"}
+            ]}
+          ],
+          cet4: [
+            { en: "Do you have any idea how <w>expensive</w> this <w>suit</w> is?", words:{expensive:"昂贵的",suit:"西装"}, zh:"你知道这套西装多贵吗？", options:[
+              {text:"I'll cover the cleaning cost.", correct:true},
+              {text:"I apologize. I'll pay for the damage.", correct:true},
+              {text:"Yes, it looks expensive.", correct:false, comeback:"我不是在让你评价，是在让你赔。"}
+            ]},
+            { en: "This is <w>custom-made</w>. You can't <w>afford</w> it.", words:{"custom-made":"定制的",afford:"负担得起"}, zh:"这是定制的。你赔不起。", options:[
+              {text:"I'm truly sorry. Let's find a solution.", correct:true},
+              {text:"I'll do my best to compensate.", correct:true},
+              {text:"Yes, I can't afford a custom.", correct:false, comeback:"……你还挺诚实。"}
+            ]},
+            { en: "I'm not being <w>rude</w>. I'm <w>stating</w> a <w>fact</w>.", words:{rude:"粗鲁的",stating:"陈述",fact:"事实"}, zh:"我不是在无礼。我在陈述事实。", options:[
+              {text:"I understand. I'm sorry.", correct:true},
+              {text:"Fair enough. I'll take responsibility.", correct:true},
+              {text:"Yes, it is a fact.", correct:false, comeback:"……你是在附和我，还是在承认错误？"}
+            ]},
+            { en: "You should <w>compensate</w> me for the <w>damage</w>.", words:{compensate:"赔偿",damage:"损坏"}, zh:"你该为损坏赔偿我。", options:[
+              {text:"Of course. I'll cover everything.", correct:true},
+              {text:"I'll pay for the repair.", correct:true},
+              {text:"Yes, I should compensate.", correct:false, comeback:"……你是在自己教育自己？"}
+            ]},
+            { en: "Leave your <w>contact information</w>. I'll <w>follow up</w>.", words:{"contact information":"联系方式","follow up":"跟进"}, zh:"留下你的联系方式。我会跟进。", options:[
+              {text:"Here's my card.", correct:true},
+              {text:"I'll write down my number.", correct:true},
+              {text:"I'll follow up with you.", correct:false, comeback:"是我跟进，不是你跟进。"}
+            ]},
+            { en: "<w>Consider</w> yourself <w>lucky</w>. Don't let it happen again.", words:{consider:"认为",lucky:"幸运的"}, zh:"算你走运。别再有下次。", options:[
+              {text:"Thank you. It won't happen again.", correct:true},
+              {text:"I appreciate your understanding.", correct:true},
+              {text:"Yes, I'm lucky.", correct:false, comeback:"……我是说你走运，不是让你自我感觉良好。"}
+            ]}
+          ],
+          cet6: [
+            { en: "Are you <w>blind</w>? This suit costs more than your <w>salary</w>.", words:{blind:"瞎的",salary:"薪水"}, zh:"你瞎吗？这西装比你的工资还贵。", options:[
+              {text:"I apologize. I'll take full responsibility.", correct:true},
+              {text:"I'm terribly sorry. Let me make it right.", correct:true},
+              {text:"No, I'm not blind.", correct:false, comeback:"……我不是真的在问你瞎不瞎。"}
+            ]},
+            { en: "I <w>demand</w> <w>compensation</w>.", words:{demand:"要求",compensation:"赔偿"}, zh:"我要求赔偿。", options:[
+              {text:"Of course. I'll cover everything.", correct:true},
+              {text:"That's fair. I'll pay for the repair.", correct:true},
+              {text:"Sorry, I have no compensation.", correct:false, comeback:"compensation 是赔偿。我不是在问你要东西。"}
+            ]},
+            { en: "I'm not <w>exaggerating</w>. This is a <w>tailored</w> suit.", words:{exaggerating:"夸张",tailored:"定做的"}, zh:"我没有夸张。这是定做的西装。", options:[
+              {text:"I believe you. I'm sorry.", correct:true},
+              {text:"I understand. It's my fault.", correct:true},
+              {text:"Yes, you are exaggerating.", correct:false, comeback:"我说了我没有夸张。你是在跟我抬杠？"}
+            ]},
+            { en: "The <w>damage</w> is <w>irreversible</w>. You need to <w>take responsibility</w>.", words:{damage:"损坏",irreversible:"不可逆的","take responsibility":"承担责任"}, zh:"损坏不可逆。你需要承担责任。", options:[
+              {text:"I accept full responsibility.", correct:true},
+              {text:"I'll compensate you for the loss.", correct:true},
+              {text:"Yes, I am responsible.", correct:false, comeback:"……你是在陈述事实，还是在道歉？"}
+            ]},
+            { en: "Provide your <w>contact details</w>. My <w>legal team</w> will <w>reach out</w>.", words:{"contact details":"联系方式","legal team":"法务团队","reach out":"联系"}, zh:"提供你的联系方式。我的法务团队会联系你。", options:[
+              {text:"Here are my details.", correct:true},
+              {text:"I'll give you my number right now.", correct:true},
+              {text:"My legal team will reach out.", correct:false, comeback:"……你的法务团队？你是在跟我比谁更霸总？"}
+            ]},
+            { en: "I'll <w>let it slide</w> this time. Don't <w>test my patience</w>.", words:{"let it slide":"这次算了","test my patience":"考验我的耐心"}, zh:"这次算了。别考验我的耐心。", options:[
+              {text:"Thank you. I won't forget this.", correct:true},
+              {text:"I appreciate it. It won't happen again.", correct:true},
+              {text:"I will test your patience.", correct:false, comeback:"……你是在挑战我？"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "电梯口 · 偶遇",
+        hero: { badge: "🛗 电梯口", ...ART.elevator },
+        lines: {
+          junior: [
+            { en: "Can you <w>hold</w> the <w>door</w>?", words:{hold:"按住",door:"门"}, zh:"能帮我按一下门吗？", options:[
+              {text:"Sure, come in.", correct:true},
+              {text:"Of course. After you.", correct:true},
+              {text:"Sorry, I can't carry the door.", correct:false, comeback:"hold 是按住按钮，不是搬门。"}
+            ]},
+            { en: "Thank <w>you</w>. You are <w>kind</w>.", words:{thank:"感谢",kind:"善良的"}, zh:"谢谢，你人真好。", options:[
+              {text:"No problem. Have a good day.", correct:true},
+              {text:"You're welcome.", correct:true},
+              {text:"Yes, I am very kind.", correct:false, comeback:"……我只是客气一下。"}
+            ]},
+            { en: "Which <w>floor</w>? I can <w>press</w> it for you.", words:{floor:"楼层",press:"按（按钮）"}, zh:"哪一层？我帮你按。", options:[
+              {text:"Floor 12, please.", correct:true},
+              {text:"The 8th floor. Thank you.", correct:true},
+              {text:"I can press it myself.", correct:false, comeback:"……我是在帮你，不是在跟你抢。"}
+            ]},
+            { en: "The elevator is <w>broken</w>. Let's <w>walk</w>.", words:{broken:"坏的",walk:"走路"}, zh:"电梯坏了。走楼梯吧。", options:[
+              {text:"Okay, let's take the stairs.", correct:true},
+              {text:"Good idea. I need the exercise.", correct:true},
+              {text:"Yes, I like walking.", correct:false, comeback:"……我不是在问你的爱好。"}
+            ]},
+            { en: "Do you <w>work</w> <w>here</w>? I don't think so.", words:{work:"工作",here:"这里"}, zh:"你在这里工作？我觉得不像。", options:[
+              {text:"No, I'm just visiting.", correct:true},
+              {text:"Yes, I work on the 10th floor.", correct:true},
+              {text:"Yes, I work here.", correct:false, comeback:"……我说了我认为你不在，你非要唱反调？"}
+            ]},
+            { en: "Nice to meet you. <w>Have a good day</w>.", words:{"have a good day":"祝你今天愉快"}, zh:"很高兴见到你。祝你今天愉快。", options:[
+              {text:"You too. Goodbye.", correct:true},
+              {text:"Thanks, you too.", correct:true},
+              {text:"Yes, I have a day.", correct:false, comeback:"……你这话回得也太机械了。"}
+            ]}
+          ],
+          senior: [
+            { en: "Could you <w>hold</w> the elevator?", words:{hold:"按住（按钮）"}, zh:"能帮我按一下电梯吗？", options:[
+              {text:"Sure, come in.", correct:true},
+              {text:"Of course. After you.", correct:true},
+              {text:"Sorry, I can't carry it.", correct:false, comeback:"hold 是按住按钮。你想搬电梯？"}
+            ]},
+            { en: "This elevator is <w>out of order</w>.", words:{"out of order":"出故障，坏了"}, zh:"这部电梯坏了。", options:[
+              {text:"Let's take the stairs then.", correct:true},
+              {text:"Thanks for the heads-up.", correct:true},
+              {text:"Sorry, I'll order later.", correct:false, comeback:"order 是点单。out of order 是坏了。两码事。"}
+            ]},
+            { en: "Which floor are you <w>going to</w>?", words:{"going to":"去（某地）"}, zh:"你去哪一层？", options:[
+              {text:"The 15th floor, please.", correct:true},
+              {text:"I'm going to 8.", correct:true},
+              {text:"I'm going to go.", correct:false, comeback:"……我问你哪一层，不是问你走不走。"}
+            ]},
+            { en: "The <w>stairs</w> are over there. <w>Follow</w> me.", words:{stairs:"楼梯",follow:"跟着"}, zh:"楼梯在那边。跟我来。", options:[
+              {text:"Thanks, I'll follow you.", correct:true},
+              {text:"Lead the way.", correct:true},
+              {text:"Yes, I am following.", correct:false, comeback:"……你这是在汇报进度？"}
+            ]},
+            { en: "You look <w>familiar</w>. Have we <w>met before</w>?", words:{familiar:"面熟的","met before":"以前见过"}, zh:"你看起来很面熟。我们以前见过吗？", options:[
+              {text:"I don't think so.", correct:true},
+              {text:"Maybe. You look familiar too.", correct:true},
+              {text:"Yes, I am familiar.", correct:false, comeback:"familiar 是「面熟」，不是让你自称面熟。"}
+            ]},
+            { en: "<w>Never mind</w>. <w>Have a nice day</w>.", words:{"never mind":"算了，没关系","have a nice day":"祝你今天愉快"}, zh:"算了。祝你今天愉快。", options:[
+              {text:"You too. Goodbye.", correct:true},
+              {text:"Thanks. Take care.", correct:true},
+              {text:"I never mind.", correct:false, comeback:"……never mind 是「算了」，不是让你说自己不介意。"}
+            ]}
+          ],
+          cet4: [
+            { en: "Would you mind <w>pressing</w> the <w>button</w> for me?", words:{pressing:"按（动词）",button:"按钮"}, zh:"介意帮我按一下按钮吗？", options:[
+              {text:"Not at all. Which floor?", correct:true},
+              {text:"Of course not. What floor?", correct:true},
+              {text:"Yes, I mind a little.", correct:false, comeback:"……那我自己按吧。"}
+            ]},
+            { en: "The elevator is <w>out of service</w>. <w>Take the stairs</w>.", words:{"out of service":"停运","take the stairs":"走楼梯"}, zh:"电梯停运了。走楼梯吧。", options:[
+              {text:"Thanks for letting me know.", correct:true},
+              {text:"Alright, I'll take the stairs.", correct:true},
+              {text:"Yes, I'll take the service.", correct:false, comeback:"out of service 是停运，不是让你叫服务。"}
+            ]},
+            { en: "Which floor <w>would you like</w>? I'll press it.", words:{"would you like":"你想要（礼貌问法）"}, zh:"你想去哪层？我来按。", options:[
+              {text:"Floor 20, please.", correct:true},
+              {text:"The 9th floor. Thanks.", correct:true},
+              {text:"I would like a floor.", correct:false, comeback:"……你是在点菜吗？"}
+            ]},
+            { en: "The <w>staircase</w> is on your left. I'll <w>show</w> you.", words:{staircase:"楼梯（更正式）",show:"指给……看"}, zh:"楼梯在你左边。我指给你看。", options:[
+              {text:"Thank you. You're very helpful.", correct:true},
+              {text:"I see it. Thanks.", correct:true},
+              {text:"Yes, I am on the left.", correct:false, comeback:"……我说的是楼梯在左边，不是你在左边。"}
+            ]},
+            { en: "You seem <w>familiar</w>. Have we been <w>introduced</w>?", words:{familiar:"面熟的",introduced:"被介绍认识"}, zh:"你看起来很面熟。我们被介绍认识过吗？", options:[
+              {text:"I don't think so.", correct:true},
+              {text:"I don't recall, but maybe.", correct:true},
+              {text:"Yes, I introduced myself.", correct:false, comeback:"……我问的是我们有没有被介绍过，不是你有没有自我介绍。"}
+            ]},
+            { en: "My <w>mistake</w>. <w>Enjoy</w> your day.", words:{mistake:"错误",enjoy:"享受"}, zh:"是我弄错了。祝你今天愉快。", options:[
+              {text:"No problem. You too.", correct:true},
+              {text:"It's fine. Have a good one.", correct:true},
+              {text:"I enjoy my day.", correct:false, comeback:"……你是在汇报日常？"}
+            ]}
+          ],
+          cet6: [
+            { en: "Could you be so <w>kind</w> as to <w>hold</w> the door?", words:{kind:"友善的",hold:"按住"}, zh:"能劳驾帮我按一下门吗？", options:[
+              {text:"Of course. After you.", correct:true},
+              {text:"Certainly. Please come in.", correct:true},
+              {text:"Yes, I'm always kind.", correct:false, comeback:"……我只是在请求你帮忙。"}
+            ]},
+            { en: "This <w>facility</w> is <w>out of order</w>. <w>Incompetent</w> management.", words:{facility:"设施","out of order":"出故障",incompetent:"无能的"}, zh:"这设施坏了。管理无能。", options:[
+              {text:"That's frustrating. I'll take the stairs.", correct:true},
+              {text:"I agree. It's been broken for days.", correct:true},
+              {text:"Yes, the management is terrible.", correct:false, comeback:"……你是在附和我，还是在骂我？"}
+            ]},
+            { en: "Which floor are you <w>headed to</w>? <w>Allow</w> me.", words:{"headed to":"前往",allow:"允许（帮忙）"}, zh:"你去哪层？让我来。", options:[
+              {text:"The 28th floor, please.", correct:true},
+              {text:"Floor 6. Thanks.", correct:true},
+              {text:"I'm headed to allow.", correct:false, comeback:"……allow 是「允许」，不是地点。"}
+            ]},
+            { en: "The <w>staircase</w> is <w>adjacent</w>. I'll <w>escort</w> you.", words:{staircase:"楼梯",adjacent:"相邻的",escort:"护送，陪同"}, zh:"楼梯就在旁边。我陪你过去。", options:[
+              {text:"That's very kind. Thank you.", correct:true},
+              {text:"I appreciate it. Lead the way.", correct:true},
+              {text:"Yes, I need an escort.", correct:false, comeback:"……我只是礼貌性地说一下，不是说你非要人护送。"}
+            ]},
+            { en: "You look familiar. Have we been <w>acquainted</w>?", words:{acquainted:"认识的，熟悉的"}, zh:"你看起来很面熟。我们认识吗？", options:[
+              {text:"I don't believe so.", correct:true},
+              {text:"I don't recall, but it's possible.", correct:true},
+              {text:"Yes, I am acquainted.", correct:false, comeback:"……acquainted 是「认识的」，不是让你自称认识。"}
+            ]},
+            { en: "I must be <w>mistaken</w>. Have a <w>pleasant</w> day.", words:{mistaken:"弄错了",pleasant:"愉快的"}, zh:"我一定弄错了。祝你今天愉快。", options:[
+              {text:"No worries. You too.", correct:true},
+              {text:"That's alright. Have a good one.", correct:true},
+              {text:"I am pleasant.", correct:false, comeback:"……pleasant 是「愉快的」，不是让你说自己愉快。"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "便利店 · 结账",
+        hero: { badge: "🏪 便利店", ...ART.store },
+        lines: {
+          junior: [
+            { en: "You <w>cut</w> in line.", words:{"cut in line":"插队"}, zh:"你插队了。", options:[
+              {text:"Oh, sorry. I didn't notice.", correct:true},
+              {text:"My bad. Go ahead.", correct:true},
+              {text:"Yes, I cut.", correct:false, comeback:"……你是在承认你插队？"}
+            ]},
+            { en: "Can you <w>move</w> a little?", words:{move:"移动"}, zh:"你能挪一下吗？", options:[
+              {text:"Sure, sorry.", correct:true},
+              {text:"Of course. My apologies.", correct:true},
+              {text:"Yes, I can move.", correct:false, comeback:"……我是让你挪，不是问你能不能挪。"}
+            ]},
+            { en: "I'm <w>buying</w> water. You?", words:{buying:"买"}, zh:"我买水。你呢？", options:[
+              {text:"Just snacks.", correct:true},
+              {text:"Same. Water for me too.", correct:true},
+              {text:"Yes, I am buying.", correct:false, comeback:"……我是问你买什么，不是问你是不是在买。"}
+            ]},
+            { en: "The <w>total</w> is 20 yuan.", words:{total:"总计"}, zh:"一共二十块。", options:[
+              {text:"Here you go.", correct:true},
+              {text:"Let me pay by phone.", correct:true},
+              {text:"Yes, twenty.", correct:false, comeback:"……你是在复述价格？"}
+            ]},
+            { en: "Do you have <w>change</w>?", words:{change:"零钱"}, zh:"你有零钱吗？", options:[
+              {text:"Yes, here you are.", correct:true},
+              {text:"Sorry, I only have a hundred.", correct:true},
+              {text:"Yes, I can change.", correct:false, comeback:"change 在这里是「零钱」，不是「改变」。"}
+            ]},
+            { en: "<w>Have a nice day</w>.", words:{"have a nice day":"祝你今天愉快"}, zh:"祝你今天愉快。", options:[
+              {text:"You too. Thanks.", correct:true},
+              {text:"Thanks, same to you.", correct:true},
+              {text:"Yes, I have a day.", correct:false, comeback:"……你这话回得也太机械了。"}
+            ]}
+          ],
+          senior: [
+            { en: "Excuse me, you <w>cut in line</w>.", words:{"cut in line":"插队"}, zh:"不好意思，你插队了。", options:[
+              {text:"Oh, I'm sorry. I didn't see.", correct:true},
+              {text:"My apologies. Go ahead.", correct:true},
+              {text:"Yes, I cut.", correct:false, comeback:"……你是在承认你插队？"}
+            ]},
+            { en: "Could you <w>step aside</w>?", words:{"step aside":"让开"}, zh:"你能让一下吗？", options:[
+              {text:"Sure, sorry.", correct:true},
+              {text:"Of course. My bad.", correct:true},
+              {text:"Yes, I can step.", correct:false, comeback:"……step aside 是「让开」，不是问你会不会迈步。"}
+            ]},
+            { en: "I'm just <w>picking up</w> a few things.", words:{"picking up":"购买，顺手拿"}, zh:"我就是顺手买点东西。", options:[
+              {text:"Same here. Just snacks.", correct:true},
+              {text:"Me too. Quick stop.", correct:true},
+              {text:"Yes, I am picking.", correct:false, comeback:"……picking up 是「买东西」，不是「捡东西」。"}
+            ]},
+            { en: "That'll be 20 yuan <w>in total</w>.", words:{"in total":"总计"}, zh:"一共二十块。", options:[
+              {text:"Here you go.", correct:true},
+              {text:"I'll pay by phone.", correct:true},
+              {text:"Yes, total twenty.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Do you have any <w>small change</w>?", words:{"small change":"零钱"}, zh:"你有零钱吗？", options:[
+              {text:"Yes, here you are.", correct:true},
+              {text:"Sorry, I only have a hundred.", correct:true},
+              {text:"Yes, I am small.", correct:false, comeback:"……small change 是「零钱」，不是说你小。"}
+            ]},
+            { en: "<w>Have a good one</w>.", words:{"have a good one":"祝你今天愉快"}, zh:"祝你今天愉快。", options:[
+              {text:"You too. Thanks.", correct:true},
+              {text:"Thanks, same to you.", correct:true},
+              {text:"Yes, I have a good one.", correct:false, comeback:"……你是在确认自己有个好的？"}
+            ]}
+          ],
+          cet4: [
+            { en: "I believe you <w>cut in line</w>.", words:{"cut in line":"插队"}, zh:"我觉得你插队了。", options:[
+              {text:"I'm sorry. I didn't realize.", correct:true},
+              {text:"My apologies. Please go ahead.", correct:true},
+              {text:"Yes, I believe too.", correct:false, comeback:"……你是在附和我？"}
+            ]},
+            { en: "Would you mind <w>stepping aside</w>?", words:{"stepping aside":"让开"}, zh:"介意让一下吗？", options:[
+              {text:"Not at all. Sorry.", correct:true},
+              {text:"Of course not. My bad.", correct:true},
+              {text:"Yes, I mind a little.", correct:false, comeback:"……那我自己挤过去吧。"}
+            ]},
+            { en: "I'm just <w>grabbing</w> a few <w>essentials</w>.", words:{grabbing:"拿取",essentials:"必需品"}, zh:"我就拿几样必需品。", options:[
+              {text:"Same here. Just water.", correct:true},
+              {text:"Me too. In and out.", correct:true},
+              {text:"Yes, I am grabbing.", correct:false, comeback:"……grabbing 在这里是「拿」，不是「抓」。"}
+            ]},
+            { en: "The <w>total</w> comes to 20 yuan.", words:{total:"总计"}, zh:"总共二十块。", options:[
+              {text:"Here you go.", correct:true},
+              {text:"Let me pay by phone.", correct:true},
+              {text:"Yes, it comes.", correct:false, comeback:"……你是在复述动词？"}
+            ]},
+            { en: "Do you have any <w>spare change</w>?", words:{"spare change":"零钱"}, zh:"你有零钱吗？", options:[
+              {text:"Yes, here you are.", correct:true},
+              {text:"Sorry, I only have a hundred.", correct:true},
+              {text:"Yes, I have spare.", correct:false, comeback:"……spare change 是「零钱」，不是说你很闲。"}
+            ]},
+            { en: "<w>Have a pleasant evening</w>.", words:{"have a pleasant evening":"祝你晚间愉快"}, zh:"祝你晚间愉快。", options:[
+              {text:"You too. Thanks.", correct:true},
+              {text:"Thanks, same to you.", correct:true},
+              {text:"Yes, I am pleasant.", correct:false, comeback:"……pleasant 是「愉快的」，不是让你自称愉快。"}
+            ]}
+          ],
+          cet6: [
+            { en: "I <w>believe</w> you've <w>cut in line</w>.", words:{"cut in line":"插队"}, zh:"我觉得你插队了。", options:[
+              {text:"I apologize. I didn't notice.", correct:true},
+              {text:"My mistake. Please go ahead.", correct:true},
+              {text:"Yes, I believe you.", correct:false, comeback:"……你是在说相信我？"}
+            ]},
+            { en: "Would you be so kind as to <w>step aside</w>?", words:{"step aside":"让开"}, zh:"劳驾让一下？", options:[
+              {text:"Of course. Sorry.", correct:true},
+              {text:"Certainly. My apologies.", correct:true},
+              {text:"Yes, I am kind.", correct:false, comeback:"……我是在请求你让开，不是夸你善良。"}
+            ]},
+            { en: "I'm merely <w>picking up</w> a few <w>necessities</w>.", words:{"picking up":"购买",necessities:"必需品"}, zh:"我只是买几样必需品。", options:[
+              {text:"Same here. Just water.", correct:true},
+              {text:"Me too. Quick stop.", correct:true},
+              {text:"Yes, I am merely.", correct:false, comeback:"……merely 是「只是」，不是让你自称只是。"}
+            ]},
+            { en: "The <w>total</w> amounts to 20 yuan.", words:{total:"总计"}, zh:"总计二十块。", options:[
+              {text:"Here you go.", correct:true},
+              {text:"I'll pay by phone.", correct:true},
+              {text:"Yes, it amounts.", correct:false, comeback:"……你是在复述动词？"}
+            ]},
+            { en: "Do you happen to have any <w>spare change</w>?", words:{"spare change":"零钱"}, zh:"你碰巧有零钱吗？", options:[
+              {text:"Yes, here you are.", correct:true},
+              {text:"Sorry, I only have a hundred.", correct:true},
+              {text:"Yes, I happen.", correct:false, comeback:"……happen to 是「碰巧」，不是让你说自己发生。"}
+            ]},
+            { en: "<w>Have a pleasant evening</w>.", words:{"have a pleasant evening":"祝你晚间愉快"}, zh:"祝你晚间愉快。", options:[
+              {text:"You too. Thanks.", correct:true},
+              {text:"Thanks, same to you.", correct:true},
+              {text:"Yes, I have an evening.", correct:false, comeback:"……你是在汇报你有晚上？"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "出租车 · 拼车",
+        hero: { badge: "🚕 出租车", ...ART.taxi },
+        lines: {
+          junior: [
+            { en: "This is <w>my taxi</w>.", words:{"my taxi":"我的出租车"}, zh:"这是我的出租车。", options:[
+              {text:"Oh, sorry. I didn't know.", correct:true},
+              {text:"My mistake. It's yours.", correct:true},
+              {text:"Yes, it is a taxi.", correct:false, comeback:"……我当然知道这是出租车。"}
+            ]},
+            { en: "I <w>called</w> it first.", words:{called:"叫（车）"}, zh:"我先叫的。", options:[
+              {text:"I understand. My apologies.", correct:true},
+              {text:"Sorry, I didn't see you.", correct:true},
+              {text:"Yes, you called.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "You can <w>share</w> with me.", words:{share:"共用，分享"}, zh:"你可以跟我一起拼车。", options:[
+              {text:"Really? Thank you.", correct:true},
+              {text:"That's very kind of you.", correct:true},
+              {text:"Yes, I can share.", correct:false, comeback:"……我是说一起坐，不是问你会不会分享。"}
+            ]},
+            { en: "Where are you <w>going</w>?", words:{going:"去"}, zh:"你去哪？", options:[
+              {text:"I'm going to the station.", correct:true},
+              {text:"Just a few blocks away.", correct:true},
+              {text:"I am going.", correct:false, comeback:"……我是问你去哪，不是问你是不是要去。"}
+            ]},
+            { en: "That's on my <w>way</w>.", words:{"on my way":"顺路"}, zh:"我顺路。", options:[
+              {text:"That's convenient. Thanks.", correct:true},
+              {text:"Perfect. Thank you.", correct:true},
+              {text:"Yes, it's on the way.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "It's <w>raining</w>. Get in.", words:{raining:"下雨"}, zh:"下雨了。上车吧。", options:[
+              {text:"Thank you so much.", correct:true},
+              {text:"You're very kind.", correct:true},
+              {text:"Yes, I am in.", correct:false, comeback:"……get in 是「上车」，不是让你说自己进来了。"}
+            ]}
+          ],
+          senior: [
+            { en: "This is <w>my taxi</w>. I <w>hailed</w> it first.", words:{"my taxi":"我的出租车",hailed:"招手叫（车）"}, zh:"这是我的出租车。我先招的。", options:[
+              {text:"I'm sorry. I didn't see.", correct:true},
+              {text:"My apologies. It's yours.", correct:true},
+              {text:"Yes, you hailed.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "But you're <w>soaked</w>. Fine, get in.", words:{soaked:"湿透的"}, zh:"但你湿透了。行吧，上车。", options:[
+              {text:"Thank you. I really appreciate it.", correct:true},
+              {text:"That's very kind of you.", correct:true},
+              {text:"Yes, I am soaked.", correct:false, comeback:"……你是在汇报自己的状态？"}
+            ]},
+            { en: "We can <w>share</w> the ride.", words:{share:"共用"}, zh:"我们可以一起坐。", options:[
+              {text:"That's generous. Thank you.", correct:true},
+              {text:"Sure, if you don't mind.", correct:true},
+              {text:"Yes, we can share.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Where are you <w>headed</w>?", words:{headed:"前往"}, zh:"你去哪？", options:[
+              {text:"I'm headed to the station.", correct:true},
+              {text:"Just a few blocks from here.", correct:true},
+              {text:"I am headed.", correct:false, comeback:"……headed 后面要接地点。你去哪？"}
+            ]},
+            { en: "That's <w>on my way</w>. Don't <w>flatter yourself</w>.", words:{"on my way":"顺路","flatter yourself":"自作多情"}, zh:"我顺路。别自作多情。", options:[
+              {text:"Understood. Thank you.", correct:true},
+              {text:"I won't. Thanks for the ride.", correct:true},
+              {text:"Yes, I am flattered.", correct:false, comeback:"……flatter yourself 是「别自作多情」，不是让你说自己被奉承。"}
+            ]},
+            { en: "Split the <w>fare</w>? Unnecessary.", words:{fare:"车费"}, zh:"分摊车费？不必了。", options:[
+              {text:"That's very kind of you.", correct:true},
+              {text:"Are you sure? Thank you.", correct:true},
+              {text:"Yes, it's unnecessary.", correct:false, comeback:"……你是在复述我的话？"}
+            ]}
+          ],
+          cet4: [
+            { en: "This is <w>my cab</w>. I <w>hailed</w> it first.", words:{"my cab":"我的出租车",hailed:"招手叫（车）"}, zh:"这是我的出租车。我先招的。", options:[
+              {text:"I apologize. I didn't realize.", correct:true},
+              {text:"My mistake. It's yours.", correct:true},
+              {text:"Yes, you hailed it.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "You're <w>drenched</w>. I suppose you can get in.", words:{drenched:"湿透的"}, zh:"你湿透了。我想你可以上车。", options:[
+              {text:"Thank you. I really appreciate it.", correct:true},
+              {text:"That's very generous of you.", correct:true},
+              {text:"Yes, I am drenched.", correct:false, comeback:"……你是在汇报自己的状态？"}
+            ]},
+            { en: "Would you like to <w>share</w> the ride?", words:{share:"共用"}, zh:"你想一起拼车吗？", options:[
+              {text:"I'd appreciate that. Thank you.", correct:true},
+              {text:"Yes, if it's no trouble.", correct:true},
+              {text:"Yes, I would like.", correct:false, comeback:"……「would like」后面要接东西。你到底想不想？"}
+            ]},
+            { en: "Where are you <w>heading</w>?", words:{heading:"前往"}, zh:"你去哪？", options:[
+              {text:"I'm heading to the station.", correct:true},
+              {text:"Just a few blocks away.", correct:true},
+              {text:"I am heading.", correct:false, comeback:"……heading 后面要接地点。你去哪？"}
+            ]},
+            { en: "It's <w>on my route</w>. Don't <w>misread</w> the gesture.", words:{"on my route":"顺路",misread:"误解"}, zh:"我顺路。别误解我的意思。", options:[
+              {text:"I won't. Thank you.", correct:true},
+              {text:"Understood. I appreciate the ride.", correct:true},
+              {text:"Yes, I misread.", correct:false, comeback:"……你是在承认自己误解了？"}
+            ]},
+            { en: "No need to <w>split</w> the <w>fare</w>.", words:{split:"分摊",fare:"车费"}, zh:"不用分摊车费。", options:[
+              {text:"That's very kind of you.", correct:true},
+              {text:"Are you sure? Thank you.", correct:true},
+              {text:"Yes, no need.", correct:false, comeback:"……你是在复述我的话？"}
+            ]}
+          ],
+          cet6: [
+            { en: "This cab is <w>mine</w>. I <w>flagged it down</w> first.", words:{mine:"我的","flagged it down":"招手拦下"}, zh:"这车是我的。我先拦下的。", options:[
+              {text:"I apologize. I didn't realize.", correct:true},
+              {text:"My mistake. It's yours.", correct:true},
+              {text:"Yes, you flagged it.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "You're <w>drenched</w>. I'm <w>inclined</w> to share.", words:{drenched:"湿透的",inclined:"倾向于"}, zh:"你湿透了。我倾向于跟你拼车。", options:[
+              {text:"Thank you. I really appreciate it.", correct:true},
+              {text:"That's very generous of you.", correct:true},
+              {text:"Yes, I am inclined.", correct:false, comeback:"……我是说我倾向于分享，不是问你倾不倾向。"}
+            ]},
+            { en: "We can <w>share</w> the cab. It's more <w>efficient</w>.", words:{share:"共用",efficient:"高效的"}, zh:"我们可以拼车。这样更高效。", options:[
+              {text:"I agree. Thank you.", correct:true},
+              {text:"That makes sense. Thanks.", correct:true},
+              {text:"Yes, it's efficient.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Where are you <w>headed</w>?", words:{headed:"前往"}, zh:"你去哪？", options:[
+              {text:"I'm headed to the station.", correct:true},
+              {text:"Just a few blocks from here.", correct:true},
+              {text:"I am headed.", correct:false, comeback:"……headed 后面要接地点。你去哪？"}
+            ]},
+            { en: "That's <w>en route</w>. Don't <w>misinterpret</w> this.", words:{"en route":"顺路",misinterpret:"误解"}, zh:"我顺路。别误解。", options:[
+              {text:"I won't. Thank you.", correct:true},
+              {text:"Understood. I appreciate the ride.", correct:true},
+              {text:"Yes, I misinterpret.", correct:false, comeback:"……你是在承认自己误解了？"}
+            ]},
+            { en: "No need to <w>split</w> the <w>metered fare</w>.", words:{split:"分摊","metered fare":"计价车费"}, zh:"不用分摊计价车费。", options:[
+              {text:"That's very kind of you.", correct:true},
+              {text:"Are you sure? Thank you.", correct:true},
+              {text:"Yes, it's metered.", correct:false, comeback:"……你是在复述我的话？"}
+            ]}
+          ]
+        }
+      }
+    ]
+  },
+
+  assistant: {
+    name: "助理", icon: "💼",
+    desc: "你是顾总新招的助理，第一天上班就加班",
+    scenes: [
+      {
+        title: "顾氏集团 58 楼 · 报到",
+        hero: { badge: "🌃 58楼", ...ART.skyline },
+        lines: {
+          junior: [
+            { en: "You are my new <w>assistant</w>?", words:{assistant:"助理"}, zh:"你是我的新助理？", options:[
+              {text:"Yes, sir. Nice to meet you.", correct:true},
+              {text:"Yes, I'm the new assistant.", correct:true},
+              {text:"No, I'm not an assistant.", correct:false, comeback:"那你来我办公室干什么？"}
+            ]},
+            { en: "I need <w>coffee</w>. <w>Now</w>.", words:{coffee:"咖啡",now:"现在"}, zh:"我要咖啡。现在。", options:[
+              {text:"Right away, sir.", correct:true},
+              {text:"Yes, I'll get it now.", correct:true},
+              {text:"Sorry, I don't drink coffee.", correct:false, comeback:"……我是让你去给我买，不是问你喝不喝。"}
+            ]},
+            { en: "<w>Read</w> my <w>schedule</w>. Tell me the <w>time</w>.", words:{read:"读",schedule:"日程",time:"时间"}, zh:"读一下我的日程。告诉我时间。", options:[
+              {text:"Your first meeting is at 9.", correct:true},
+              {text:"The meeting starts at nine sharp.", correct:true},
+              {text:"Yes, I can read.", correct:false, comeback:"……我不是在考你识字。"}
+            ]},
+            { en: "The <w>meeting</w> is at 9. Don't be <w>late</w>.", words:{meeting:"会议",late:"迟到的"}, zh:"会议在 9 点。别迟到。", options:[
+              {text:"Understood. I'll be on time.", correct:true},
+              {text:"I'll be there early.", correct:true},
+              {text:"Yes, the meeting is late.", correct:false, comeback:"……是让你别迟到，不是会议迟到。"}
+            ]},
+            { en: "I need a <w>car</w>. <w>Call</w> the driver.", words:{car:"车",call:"打电话叫"}, zh:"我要车。叫司机。", options:[
+              {text:"Yes, sir. I'll call him now.", correct:true},
+              {text:"Right away. The car will be ready.", correct:true},
+              {text:"Yes, I have a car.", correct:false, comeback:"……我是让你叫司机，不是说你有没有车。"}
+            ]},
+            { en: "Good. You can <w>go</w> now.", words:{go:"走，离开"}, zh:"很好。你可以走了。", options:[
+              {text:"Thank you, sir.", correct:true},
+              {text:"I'll be outside if you need me.", correct:true},
+              {text:"Yes, I can go.", correct:false, comeback:"……你是在跟我确认你腿脚没问题？"}
+            ]}
+          ],
+          senior: [
+            { en: "You must be my new <w>assistant</w>.", words:{assistant:"助理"}, zh:"你一定是我的新助理。", options:[
+              {text:"Yes, sir. Nice to meet you.", correct:true},
+              {text:"Yes, I'm the new assistant.", correct:true},
+              {text:"No, I'm not an assistant.", correct:false, comeback:"那你来我办公室干什么？"}
+            ]},
+            { en: "I <w>expect</w> you to be on time.", words:{expect:"期望，要求"}, zh:"我要求你准时。", options:[
+              {text:"Understood. I'll be punctual.", correct:true},
+              {text:"I won't be late.", correct:true},
+              {text:"Sorry, I didn't expect that.", correct:false, comeback:"expect 是「期望」。我不是在问你有没有预料到。"}
+            ]},
+            { en: "<w>Read</w> my <w>schedule</w>. Tell me what's <w>first</w>.", words:{read:"读",schedule:"日程",first:"第一项"}, zh:"读我的日程。告诉我第一项是什么。", options:[
+              {text:"Your first meeting is at 9.", correct:true},
+              {text:"The first item is the client call.", correct:true},
+              {text:"Yes, you are first.", correct:false, comeback:"……我问的是日程第一项，不是问你排第一。"}
+            ]},
+            { en: "The meeting is at nine <w>sharp</w>. Don't be late.", words:{sharp:"整（时间后强调准时）",late:"迟到的"}, zh:"会议九点整。别迟到。", options:[
+              {text:"Understood. I'll be there early.", correct:true},
+              {text:"I'll be on time, sir.", correct:true},
+              {text:"Yes, nine is sharp.", correct:false, comeback:"……sharp 在这里是「整点」，不是「锋利」。"}
+            ]},
+            { en: "<w>Call</w> my <w>driver</w>. I need the car in ten <w>minutes</w>.", words:{call:"打电话叫",driver:"司机",minutes:"分钟"}, zh:"叫我的司机。我十分钟后要车。", options:[
+              {text:"Yes, sir. I'll call him now.", correct:true},
+              {text:"Right away. The car will be ready in ten.", correct:true},
+              {text:"Yes, I need ten minutes.", correct:false, comeback:"……是我要车，不是你要时间。"}
+            ]},
+            { en: "That's all. You may <w>leave</w>.", words:{leave:"离开"}, zh:"就这样。你可以走了。", options:[
+              {text:"Thank you, sir.", correct:true},
+              {text:"I'll be outside if you need me.", correct:true},
+              {text:"Yes, I may leave.", correct:false, comeback:"……你是在跟我确认你获准离开？"}
+            ]}
+          ],
+          cet4: [
+            { en: "I <w>assume</w> you've read my <w>schedule</w>.", words:{assume:"假设，以为",schedule:"日程"}, zh:"我猜你看过我的日程了。", options:[
+              {text:"Yes, I've reviewed it carefully.", correct:true},
+              {text:"Yes, I read it this morning.", correct:true},
+              {text:"Sorry, I don't assume anything.", correct:false, comeback:"assume 是「以为」。我不是让你别假设。"}
+            ]},
+            { en: "<w>Reschedule</w> my meeting to Thursday.", words:{reschedule:"重新安排时间"}, zh:"把我会议改到周四。", options:[
+              {text:"Sure, I'll move it to Thursday.", correct:true},
+              {text:"I'll reschedule it right away.", correct:true},
+              {text:"Sorry, I lost the schedule.", correct:false, comeback:"schedule 是日程，reschedule 是改期。不是丢了。"}
+            ]},
+            { en: "<w>Confirm</w> the time with the <w>client</w>.", words:{confirm:"确认",client:"客户"}, zh:"跟客户确认时间。", options:[
+              {text:"I'll call the client now.", correct:true},
+              {text:"I'll send an email to confirm.", correct:true},
+              {text:"Yes, the client is confirmed.", correct:false, comeback:"……我是让你去确认时间，不是让你确认客户本人。"}
+            ]},
+            { en: "<w>Arrange</w> a car for me. I have an <w>appointment</w> at nine.", words:{arrange:"安排",appointment:"预约，约见"}, zh:"给我安排车。我九点有个约。", options:[
+              {text:"Yes, sir. The car will be ready.", correct:true},
+              {text:"I'll arrange it right away.", correct:true},
+              {text:"Yes, you have an appointment.", correct:false, comeback:"……我知道我有约。我是让你安排车。"}
+            ]},
+            { en: "<w>Submit</w> the report before <w>noon</w>.", words:{submit:"提交",noon:"中午"}, zh:"中午前提交报告。", options:[
+              {text:"I'll submit it by noon.", correct:true},
+              {text:"Understood. It will be done before noon.", correct:true},
+              {text:"Yes, the report is at noon.", correct:false, comeback:"……是让你中午前交，不是报告在中午。"}
+            ]},
+            { en: "You're <w>dismissed</w>. Don't be late tomorrow.", words:{dismissed:"被解散，可以走了"}, zh:"你可以走了。明天别迟到。", options:[
+              {text:"Thank you, sir. I won't be late.", correct:true},
+              {text:"Understood. Have a good evening.", correct:true},
+              {text:"Yes, I am dismissed.", correct:false, comeback:"……你是在跟我确认你被解散了？"}
+            ]}
+          ],
+          cet6: [
+            { en: "I <w>require</w> <w>absolute</w> <w>efficiency</w>.", words:{require:"要求",absolute:"绝对的",efficiency:"效率"}, zh:"我要求绝对高效。", options:[
+              {text:"Understood. I won't waste a second.", correct:true},
+              {text:"You have my word.", correct:true},
+              {text:"Sorry, I'm not efficient.", correct:false, comeback:"……那你来干什么？"}
+            ]},
+            { en: "<w>Reschedule</w> my meeting. I have a <w>conference call</w>.", words:{reschedule:"重新安排", "conference call":"电话会议"}, zh:"改一下我的会议。我有个电话会议。", options:[
+              {text:"Got it. I'll handle it immediately.", correct:true},
+              {text:"I'll move it right away, sir.", correct:true},
+              {text:"Sorry, I can't cancel the phone.", correct:false, comeback:"cancel 是取消，reschedule 是改期。你听错了。"}
+            ]},
+            { en: "<w>Confirm</w> the <w>appointment</w> with the client <w>immediately</w>.", words:{confirm:"确认",appointment:"预约",immediately:"立刻"}, zh:"立刻跟客户确认预约。", options:[
+              {text:"I'll call them right now.", correct:true},
+              {text:"Consider it done.", correct:true},
+              {text:"Yes, I immediately.", correct:false, comeback:"……immediately 是「立刻」，不是让你自称立刻。"}
+            ]},
+            { en: "<w>Arrange transportation</w>. I have a nine o'clock meeting.", words:{"arrange transportation":"安排交通"}, zh:"安排车。我九点有会。", options:[
+              {text:"The car will be ready in five minutes.", correct:true},
+              {text:"I'll arrange it right away, sir.", correct:true},
+              {text:"Yes, I have transportation.", correct:false, comeback:"……我是让你去安排，不是问你有没有交通工具。"}
+            ]},
+            { en: "<w>Submit</w> the report by noon. No <w>exceptions</w>.", words:{submit:"提交",exceptions:"例外"}, zh:"中午前交报告。没有例外。", options:[
+              {text:"Understood. It will be on your desk by noon.", correct:true},
+              {text:"I'll make sure it's done.", correct:true},
+              {text:"Yes, I have no exceptions.", correct:false, comeback:"……你是在说自己没有例外情况？"}
+            ]},
+            { en: "You're <w>dismissed</w>. <w>Punctuality</w> is <w>non-negotiable</w>.", words:{dismissed:"可以走了",punctuality:"准时","non-negotiable":"不可协商的"}, zh:"你可以走了。准时没得商量。", options:[
+              {text:"Understood. I'll be on time tomorrow.", correct:true},
+              {text:"Thank you, sir. I won't be late.", correct:true},
+              {text:"Yes, I am non-negotiable.", correct:false, comeback:"……你是在说自己不可协商？"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "办公室 · 深夜任务",
+        hero: { badge: "🌙 深夜", ...ART.nightoffice },
+        lines: {
+          junior: [
+            { en: "I need a <w>ticket</w> to New York. <w>Book</w> it.", words:{ticket:"票",book:"预订（动词）"}, zh:"我要一张去纽约的票。订一下。", options:[
+              {text:"Of course. Window or aisle?", correct:true},
+              {text:"I'll book it right away.", correct:true},
+              {text:"Sorry, I don't have a book.", correct:false, comeback:"book 这里是动词。订票，不是给我一本书。"}
+            ]},
+            { en: "The <w>report</w> is <w>due</w> tonight.", words:{report:"报告",due:"到期，截止"}, zh:"报告今晚截止。", options:[
+              {text:"I'll have it ready by then.", correct:true},
+              {text:"I'll finish it tonight.", correct:true},
+              {text:"Sorry, I need to sleep tonight.", correct:false, comeback:"due 是截止时间。你睡觉的事回头再说。"}
+            ]},
+            { en: "Find a <w>hotel</w>. Not too <w>expensive</w>.", words:{hotel:"酒店",expensive:"贵的"}, zh:"找个酒店。别太贵。", options:[
+              {text:"I'll find a reasonable one.", correct:true},
+              {text:"How about a four-star hotel?", correct:true},
+              {text:"Yes, I am not expensive.", correct:false, comeback:"……我是说酒店别太贵，不是说你。"}
+            ]},
+            { en: "<w>Call</w> the driver. I need to <w>go</w>.", words:{call:"打电话叫",go:"走"}, zh:"叫司机。我要走了。", options:[
+              {text:"Yes, sir. I'll call him now.", correct:true},
+              {text:"The car will be at the entrance.", correct:true},
+              {text:"Yes, you can go.", correct:false, comeback:"……我是让你叫司机，不是批准你离开。"}
+            ]},
+            { en: "<w>Send</w> an <w>email</w>. Tell them I'm <w>coming</w>.", words:{send:"发送",email:"邮件",coming:"要来"}, zh:"发封邮件。告诉他们我要来。", options:[
+              {text:"I'll send it now.", correct:true},
+              {text:"Yes, I'll email them immediately.", correct:true},
+              {text:"Yes, I am coming.", correct:false, comeback:"……我是让你发邮件，不是让你告诉我要来。"}
+            ]},
+            { en: "Go <w>home</w>. Come back <w>tomorrow</w>.", words:{home:"家",tomorrow:"明天"}, zh:"回家吧。明天再来。", options:[
+              {text:"Thank you, sir. Good night.", correct:true},
+              {text:"I'll be back early tomorrow.", correct:true},
+              {text:"Yes, I have a home.", correct:false, comeback:"……我当然知道你有家。"}
+            ]}
+          ],
+          senior: [
+            { en: "<w>Book</w> a <w>flight</w> to New York for me.", words:{book:"预订（动词）",flight:"航班"}, zh:"给我订一张去纽约的机票。", options:[
+              {text:"Of course. Window or aisle?", correct:true},
+              {text:"I'll book it right away.", correct:true},
+              {text:"Sorry, I don't have a book.", correct:false, comeback:"book 这里是动词。订票，不是给我一本书。"}
+            ]},
+            { en: "The report is <w>due</w> at <w>midnight</w>.", words:{due:"到期，截止",midnight:"午夜"}, zh:"报告午夜前要交。", options:[
+              {text:"I'll have it ready by then.", correct:true},
+              {text:"I'll finish it before midnight.", correct:true},
+              {text:"Sorry, I need to sleep at midnight.", correct:false, comeback:"due 是截止时间。你睡觉的事我们回头再说。"}
+            ]},
+            { en: "Find a hotel <w>near</w> the office.", words:{near:"靠近"}, zh:"找个靠近办公室的酒店。", options:[
+              {text:"I'll find one within walking distance.", correct:true},
+              {text:"How about the hotel across the street?", correct:true},
+              {text:"Yes, the office is near.", correct:false, comeback:"……我是让你找酒店，不是评价办公室的位置。"}
+            ]},
+            { en: "<w>Call</w> the driver. I'm <w>leaving</w> in ten minutes.", words:{call:"打电话叫",leaving:"离开"}, zh:"叫司机。我十分钟后走。", options:[
+              {text:"Yes, sir. I'll call him now.", correct:true},
+              {text:"The car will be ready.", correct:true},
+              {text:"Yes, you are leaving.", correct:false, comeback:"……你是在给我做现场解说？"}
+            ]},
+            { en: "<w>Send</w> an email to the <w>team</w>. Tell them I'm coming.", words:{send:"发送",team:"团队"}, zh:"给团队发邮件。告诉他们我要来。", options:[
+              {text:"I'll send it now.", correct:true},
+              {text:"Yes, I'll email the team immediately.", correct:true},
+              {text:"Yes, I am coming too.", correct:false, comeback:"……我是让你发邮件，不是让你也来。"}
+            ]},
+            { en: "Go home. Be here at <w>eight</w> tomorrow.", words:{eight:"八点",tomorrow:"明天"}, zh:"回家吧。明天八点到。", options:[
+              {text:"Thank you, sir. I'll be here at eight.", correct:true},
+              {text:"Understood. Good night.", correct:true},
+              {text:"Yes, I will be eight.", correct:false, comeback:"……你是在说自己要变成八点？"}
+            ]}
+          ],
+          cet4: [
+            { en: "<w>Arrange</w> a <w>flight</w> and a <w>hotel</w> for my trip.", words:{arrange:"安排",flight:"航班",hotel:"酒店"}, zh:"给我的行程安排航班和酒店。", options:[
+              {text:"I'll book both right away.", correct:true},
+              {text:"Consider it done.", correct:true},
+              {text:"Sorry, I can't arrange a flight.", correct:false, comeback:"arrange 是安排。我让你去订，不是让你开飞机。"}
+            ]},
+            { en: "<w>Submit</w> the report by midnight. Don't be <w>late</w>.", words:{submit:"提交",late:"迟到的"}, zh:"午夜前交报告。别迟到。", options:[
+              {text:"I'll submit it on time.", correct:true},
+              {text:"It will be done before midnight.", correct:true},
+              {text:"Yes, I'm always late.", correct:false, comeback:"……你是在跟我开玩笑？"}
+            ]},
+            { en: "Find a hotel near the office. <w>Four stars</w> <w>at least</w>.", words:{"four stars":"四星级","at least":"至少"}, zh:"找个靠近办公室的酒店。至少四星。", options:[
+              {text:"I'll find a four-star hotel nearby.", correct:true},
+              {text:"Understood. At least four stars.", correct:true},
+              {text:"Yes, I have four stars.", correct:false, comeback:"……你是在说自己有四颗星？"}
+            ]},
+            { en: "Call the driver. I'll be <w>leaving</w> in ten minutes.", words:{leaving:"离开"}, zh:"叫司机。我十分钟后走。", options:[
+              {text:"Yes, sir. The car will be ready.", correct:true},
+              {text:"I'll call him right away.", correct:true},
+              {text:"Yes, you will be leaving.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Send an email to the team. <w>Confirm</w> my <w>arrival</w>.", words:{confirm:"确认",arrival:"到达"}, zh:"给团队发邮件。确认我的到达。", options:[
+              {text:"I'll send it now.", correct:true},
+              {text:"Yes, I'll confirm your arrival.", correct:true},
+              {text:"Yes, I confirm.", correct:false, comeback:"……你是在给自己盖章？"}
+            ]},
+            { en: "You can go home. Be here at eight <w>sharp</w> tomorrow.", words:{sharp:"整（时间后强调准时）"}, zh:"你可以回家了。明天八点整到。", options:[
+              {text:"Thank you, sir. I'll be here at eight sharp.", correct:true},
+              {text:"Understood. Good night.", correct:true},
+              {text:"Yes, eight is sharp.", correct:false, comeback:"……sharp 在这里是「整点」，不是「锋利」。"}
+            ]}
+          ],
+          cet6: [
+            { en: "<w>Coordinate</w> with the New York office. I need a <w>detailed</w> <w>itinerary</w>.", words:{coordinate:"协调",detailed:"详细的",itinerary:"行程"}, zh:"和纽约办公室协调。我要一份详细的行程。", options:[
+              {text:"I'll coordinate and send it tonight.", correct:true},
+              {text:"Consider it done, sir.", correct:true},
+              {text:"Sorry, I don't have an itinerary.", correct:false, comeback:"itinerary 是行程。我让你去做一份。"}
+            ]},
+            { en: "The <w>deadline</w> is <w>midnight</w>. Failure is not an <w>option</w>.", words:{deadline:"截止日期",midnight:"午夜",option:"选项"}, zh:"截止时间是午夜。不容失败。", options:[
+              {text:"Understood. I won't let you down.", correct:true},
+              {text:"It will be done on time.", correct:true},
+              {text:"Yes, I have no options.", correct:false, comeback:"option 是选择。我说的是不容失败。"}
+            ]},
+            { en: "<w>Arrange</w> <w>accommodation</w>. <w>Five stars</w>, near the office.", words:{arrange:"安排",accommodation:"住宿","five stars":"五星级"}, zh:"安排住宿。五星级，靠近办公室。", options:[
+              {text:"I'll book a five-star hotel nearby.", correct:true},
+              {text:"Consider it done.", correct:true},
+              {text:"Yes, I have accommodation.", correct:false, comeback:"……我是让你去安排，不是问你有没有住的地方。"}
+            ]},
+            { en: "<w>Notify</w> the driver. I'll <w>depart</w> in ten minutes.", words:{notify:"通知",depart:"出发"}, zh:"通知司机。我十分钟后出发。", options:[
+              {text:"Yes, sir. I'll notify him now.", correct:true},
+              {text:"The car will be at the entrance.", correct:true},
+              {text:"Yes, you will depart.", correct:false, comeback:"……你是在给我做行程播报？"}
+            ]},
+            { en: "Email the team. <w>Confirm</w> my arrival and <w>agenda</w>.", words:{confirm:"确认",agenda:"议程"}, zh:"给团队发邮件。确认我的到达和议程。", options:[
+              {text:"I'll send it immediately.", correct:true},
+              {text:"Yes, I'll confirm both.", correct:true},
+              {text:"Yes, I have an agenda.", correct:false, comeback:"……我是让你去确认，不是问你有没有议程。"}
+            ]},
+            { en: "You're <w>dismissed</w>. Be here at eight sharp. No <w>excuses</w>.", words:{dismissed:"可以走了",sharp:"整（强调准时）",excuses:"借口"}, zh:"你可以走了。八点整到。没有借口。", options:[
+              {text:"Understood. I'll be on time.", correct:true},
+              {text:"Thank you, sir. Good night.", correct:true},
+              {text:"Yes, I have no excuses.", correct:false, comeback:"……你是在提前声明自己没有借口？"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "会议室 · 汇报",
+        hero: { badge: "📊 会议室", ...ART.meeting },
+        lines: {
+          junior: [
+            { en: "The <w>meeting</w> starts now.", words:{meeting:"会议"}, zh:"会议现在开始。", options:[
+              {text:"Yes, sir. I'm ready.", correct:true},
+              {text:"I've prepared everything.", correct:true},
+              {text:"Yes, I am a meeting.", correct:false, comeback:"……你是会议？那我要不要主持会议。"}
+            ]},
+            { en: "<w>Show</w> me the <w>numbers</w>.", words:{show:"展示",numbers:"数据"}, zh:"给我看数据。", options:[
+              {text:"Here are the figures.", correct:true},
+              {text:"I'll pull them up now.", correct:true},
+              {text:"Yes, I have numbers.", correct:false, comeback:"……我是让你给我看，不是问你有没有。"}
+            ]},
+            { en: "The <w>sales</w> are <w>up</w>.", words:{sales:"销售额",up:"上升"}, zh:"销售额上升了。", options:[
+              {text:"Great news. We did well.", correct:true},
+              {text:"Yes, up 15% this quarter.", correct:true},
+              {text:"Yes, sales are sales.", correct:false, comeback:"……你这话等于没说。"}
+            ]},
+            { en: "I have <w>questions</w>.", words:{questions:"问题"}, zh:"我有问题。", options:[
+              {text:"Of course. Go ahead.", correct:true},
+              {text:"I'm ready to answer.", correct:true},
+              {text:"Yes, I have questions too.", correct:false, comeback:"……现在是我在问，不是你在问。"}
+            ]},
+            { en: "<w>Explain</w> this <w>chart</w>.", words:{explain:"解释",chart:"图表"}, zh:"解释一下这个图表。", options:[
+              {text:"This shows our growth.", correct:true},
+              {text:"The blue line is revenue.", correct:true},
+              {text:"Yes, it is a chart.", correct:false, comeback:"……我知道它是图表。我是让你解释。"}
+            ]},
+            { en: "Good <w>job</w>.", words:{job:"工作"}, zh:"干得不错。", options:[
+              {text:"Thank you, sir.", correct:true},
+              {text:"I'm glad you're satisfied.", correct:true},
+              {text:"Yes, I did a job.", correct:false, comeback:"……你是在汇报你完成了一项工作？"}
+            ]}
+          ],
+          senior: [
+            { en: "The <w>meeting</w> begins in five minutes.", words:{meeting:"会议"}, zh:"会议五分钟后开始。", options:[
+              {text:"I'm ready, sir.", correct:true},
+              {text:"Everything is prepared.", correct:true},
+              {text:"Yes, five minutes.", correct:false, comeback:"……你是在复述时间？"}
+            ]},
+            { en: "<w>Walk</w> me through the <w>numbers</w>.", words:{"walk through":"详细解释",numbers:"数据"}, zh:"把数据详细讲给我听。", options:[
+              {text:"Here's the breakdown.", correct:true},
+              {text:"I'll go through them one by one.", correct:true},
+              {text:"Yes, I can walk.", correct:false, comeback:"……walk through 是「详细讲解」，不是「走路」。"}
+            ]},
+            { en: "<w>Sales</w> are <w>up</w> this quarter.", words:{sales:"销售额",up:"上升"}, zh:"这季度销售额上升了。", options:[
+              {text:"That's great to hear.", correct:true},
+              {text:"Yes, up 15% from last quarter.", correct:true},
+              {text:"Yes, the quarter is up.", correct:false, comeback:"……我是说销售额，不是说季度。"}
+            ]},
+            { en: "I have a few <w>questions</w>.", words:{questions:"问题"}, zh:"我有几个问题。", options:[
+              {text:"I'm ready. Go ahead.", correct:true},
+              {text:"Please ask, sir.", correct:true},
+              {text:"Yes, a few.", correct:false, comeback:"……你是在数数？"}
+            ]},
+            { en: "<w>Explain</w> this <w>chart</w> to me.", words:{explain:"解释",chart:"图表"}, zh:"给我解释一下这个图表。", options:[
+              {text:"This line shows our revenue growth.", correct:true},
+              {text:"The red bar is expenses.", correct:true},
+              {text:"Yes, I can explain.", correct:false, comeback:"……我是让你解释图表，不是问你会不会解释。"}
+            ]},
+            { en: "Good <w>work</w>. Keep it up.", words:{work:"工作","keep it up":"继续保持"}, zh:"干得好。继续保持。", options:[
+              {text:"Thank you, sir.", correct:true},
+              {text:"I'll keep it up.", correct:true},
+              {text:"Yes, I have work.", correct:false, comeback:"……我是夸你，不是问你有没有工作。"}
+            ]}
+          ],
+          cet4: [
+            { en: "The meeting will <w>commence</w> shortly.", words:{commence:"开始"}, zh:"会议很快开始。", options:[
+              {text:"I'm ready, sir.", correct:true},
+              {text:"Everything is in order.", correct:true},
+              {text:"Yes, it will commence.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "<w>Walk</w> me through these <w>figures</w>.", words:{"walk through":"详细解释",figures:"数据"}, zh:"把这些数据详细讲给我听。", options:[
+              {text:"Here's the breakdown.", correct:true},
+              {text:"I'll go through them step by step.", correct:true},
+              {text:"Yes, I can walk.", correct:false, comeback:"……walk through 是「详细讲解」，不是「走路」。"}
+            ]},
+            { en: "<w>Revenue</w> is <w>up</w> this quarter.", words:{revenue:"收入",up:"上升"}, zh:"这季度收入上升了。", options:[
+              {text:"That's excellent news.", correct:true},
+              {text:"Yes, up 15% year on year.", correct:true},
+              {text:"Yes, revenue is revenue.", correct:false, comeback:"……你这话等于没说。"}
+            ]},
+            { en: "I have several <w>concerns</w>.", words:{concerns:"顾虑"}, zh:"我有几个顾虑。", options:[
+              {text:"I'm listening, sir.", correct:true},
+              {text:"Please share them.", correct:true},
+              {text:"Yes, several.", correct:false, comeback:"……你是在数数？"}
+            ]},
+            { en: "<w>Elaborate</w> on this <w>chart</w>.", words:{elaborate:"详细说明",chart:"图表"}, zh:"详细说明一下这个图表。", options:[
+              {text:"The blue line represents revenue.", correct:true},
+              {text:"This section shows our costs.", correct:true},
+              {text:"Yes, I can elaborate.", correct:false, comeback:"……我是让你详细说，不是问你会不会。"}
+            ]},
+            { en: "Good work. Keep it <w>up</w>.", words:{"keep it up":"继续保持"}, zh:"干得好。继续保持。", options:[
+              {text:"Thank you, sir.", correct:true},
+              {text:"I will, sir.", correct:true},
+              {text:"Yes, I am up.", correct:false, comeback:"……keep it up 是「继续保持」，不是让你说自己起来了。"}
+            ]}
+          ],
+          cet6: [
+            { en: "The meeting will <w>commence</w> <w>momentarily</w>.", words:{commence:"开始",momentarily:"马上"}, zh:"会议马上开始。", options:[
+              {text:"I'm ready, sir.", correct:true},
+              {text:"Everything is in order.", correct:true},
+              {text:"Yes, momentarily.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "<w>Walk</w> me through these <w>figures</w>.", words:{"walk through":"详细解释",figures:"数据"}, zh:"把这些数据详细讲给我听。", options:[
+              {text:"Here's the detailed breakdown.", correct:true},
+              {text:"I'll go through them step by step.", correct:true},
+              {text:"Yes, I can walk.", correct:false, comeback:"……walk through 是「详细讲解」，不是「走路」。"}
+            ]},
+            { en: "<w>Revenue</w> has <w>surged</w> this quarter.", words:{revenue:"收入",surged:"激增"}, zh:"这季度收入激增。", options:[
+              {text:"That's outstanding.", correct:true},
+              {text:"Yes, up 30% year on year.", correct:true},
+              {text:"Yes, it has surged.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "I have several <w>reservations</w>.", words:{reservations:"保留意见"}, zh:"我有几个保留意见。", options:[
+              {text:"I'm listening, sir.", correct:true},
+              {text:"Please share them.", correct:true},
+              {text:"Yes, I have reservations too.", correct:false, comeback:"……现在是我在提意见，不是你在提。"}
+            ]},
+            { en: "<w>Elaborate</w> on this <w>chart</w>.", words:{elaborate:"详细说明",chart:"图表"}, zh:"详细说明一下这个图表。", options:[
+              {text:"The blue line represents revenue growth.", correct:true},
+              {text:"This section shows our operating costs.", correct:true},
+              {text:"Yes, I can elaborate.", correct:false, comeback:"……我是让你详细说，不是问你会不会。"}
+            ]},
+            { en: "Good work. Keep it <w>up</w>.", words:{"keep it up":"继续保持"}, zh:"干得好。继续保持。", options:[
+              {text:"Thank you, sir. I will.", correct:true},
+              {text:"I appreciate that, sir.", correct:true},
+              {text:"Yes, I am up.", correct:false, comeback:"……keep it up 是「继续保持」，不是让你说自己起来了。"}
+            ]}
+          ]
+        }
+      },
+      {
+        title: "机场 · 接机",
+        hero: { badge: "✈️ 机场接机", ...ART.airport },
+        lines: {
+          junior: [
+            { en: "Where is my <w>car</w>?", words:{car:"车"}, zh:"我的车在哪？", options:[
+              {text:"It's waiting outside.", correct:true},
+              {text:"Right this way, sir.", correct:true},
+              {text:"Yes, you have a car.", correct:false, comeback:"……我当然知道我有车。我问它在哪。"}
+            ]},
+            { en: "My <w>flight</w> is <w>late</w>.", words:{flight:"航班",late:"延误的"}, zh:"我的航班延误了。", options:[
+              {text:"I'll check the new arrival time.", correct:true},
+              {text:"Sorry to hear that. I'll wait.", correct:true},
+              {text:"Yes, the flight is late.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "<w>Hold</w> the <w>sign</w>. Make it <w>clear</w>.", words:{hold:"举起",sign:"牌子",clear:"清楚的"}, zh:"举好牌子。让人看清楚。", options:[
+              {text:"Yes, sir. I'll hold it up.", correct:true},
+              {text:"It's clear and visible.", correct:true},
+              {text:"Yes, I can hold.", correct:false, comeback:"……我是让你举牌子，不是问你会不会举。"}
+            ]},
+            { en: "I need a <w>hotel</w> for the night.", words:{hotel:"酒店"}, zh:"我需要一间酒店过夜。", options:[
+              {text:"I'll book one near the airport.", correct:true},
+              {text:"Already arranged, sir.", correct:true},
+              {text:"Yes, I have a hotel.", correct:false, comeback:"……我是让你订，不是问你有没有。"}
+            ]},
+            { en: "<w>Find</w> out why the flight was <w>delayed</w>.", words:{find:"查明",delayed:"延误"}, zh:"查清楚航班为什么延误。", options:[
+              {text:"I'll call the airline now.", correct:true},
+              {text:"I'm on it, sir.", correct:true},
+              {text:"Yes, it was delayed.", correct:false, comeback:"……我是让你查原因，不是复述我的话。"}
+            ]},
+            { en: "Good. <w>Pick</w> me up at 6 a.m.", words:{"pick me up":"接我"}, zh:"好。早上六点来接我。", options:[
+              {text:"Yes, sir. I'll be there.", correct:true},
+              {text:"Understood. Six sharp.", correct:true},
+              {text:"Yes, I can pick.", correct:false, comeback:"……pick me up 是「接我」，不是问你会不会捡。"}
+            ]}
+          ],
+          senior: [
+            { en: "My flight <w>lands</w> at 3. Be there.", words:{lands:"降落"}, zh:"我的航班三点降落。到那儿等我。", options:[
+              {text:"Yes, sir. I'll be there early.", correct:true},
+              {text:"Understood. Three o'clock.", correct:true},
+              {text:"Yes, it lands.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "<w>Hold</w> a <w>sign</w> with my name.", words:{hold:"举起",sign:"牌子"}, zh:"举一个写我名字的牌子。", options:[
+              {text:"I'll make one right away.", correct:true},
+              {text:"Yes, sir. Clear and visible.", correct:true},
+              {text:"Yes, I can hold.", correct:false, comeback:"……我是让你举牌子，不是问你会不会举。"}
+            ]},
+            { en: "The <w>flight</w> is <w>delayed</w>. Find out why.", words:{flight:"航班",delayed:"延误"}, zh:"航班延误了。查清楚原因。", options:[
+              {text:"I'll call the airline now.", correct:true},
+              {text:"I'm on it, sir.", correct:true},
+              {text:"Yes, it's delayed.", correct:false, comeback:"……我是让你查原因，不是复述我的话。"}
+            ]},
+            { en: "<w>Book</w> a hotel near the airport.", words:{book:"预订"}, zh:"订一间机场附近的酒店。", options:[
+              {text:"I'll book one right away.", correct:true},
+              {text:"Already arranged, sir.", correct:true},
+              {text:"Yes, I have a book.", correct:false, comeback:"……book 这里是动词。订酒店，不是给我一本书。"}
+            ]},
+            { en: "Have the driver <w>wait</w> at <w>Gate</w> 3.", words:{wait:"等待",gate:"登机口"}, zh:"让司机在三号门等。", options:[
+              {text:"Yes, sir. I'll tell him now.", correct:true},
+              {text:"He'll be there, sir.", correct:true},
+              {text:"Yes, I can wait.", correct:false, comeback:"……我是让司机等，不是问你会不会等。"}
+            ]},
+            { en: "Good. Don't <w>keep me waiting</w> tomorrow.", words:{"keep me waiting":"让我等"}, zh:"好。明天别让我等。", options:[
+              {text:"I won't, sir.", correct:true},
+              {text:"Understood. I'll be on time.", correct:true},
+              {text:"Yes, I will keep you waiting.", correct:false, comeback:"……你是在挑衅我？"}
+            ]}
+          ],
+          cet4: [
+            { en: "My flight <w>lands</w> at 3 p.m. <w>Confirm</w> the gate.", words:{lands:"降落",confirm:"确认"}, zh:"我的航班下午三点降落。确认登机口。", options:[
+              {text:"I'll confirm it right away.", correct:true},
+              {text:"Yes, sir. I'll check the terminal.", correct:true},
+              {text:"Yes, it lands at three.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Prepare a <w>welcome sign</w> with my name.", words:{"welcome sign":"欢迎牌"}, zh:"准备一个写我名字的接机牌。", options:[
+              {text:"I'll have it ready, sir.", correct:true},
+              {text:"Yes, sir. Clear and professional.", correct:true},
+              {text:"Yes, I have a name.", correct:false, comeback:"……我当然知道你有名字。"}
+            ]},
+            { en: "The flight is <w>delayed</w>. <w>Follow up</w> with the airline.", words:{delayed:"延误","follow up":"跟进"}, zh:"航班延误了。跟航空公司跟进。", options:[
+              {text:"I'll call them now.", correct:true},
+              {text:"I'm on it, sir.", correct:true},
+              {text:"Yes, I'll follow up.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "<w>Arrange</w> a hotel near the airport <w>in case</w>.", words:{arrange:"安排","in case":"以防万一"}, zh:"安排机场附近的酒店，以防万一。", options:[
+              {text:"I'll book one right away.", correct:true},
+              {text:"Already arranged, sir.", correct:true},
+              {text:"Yes, in case.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Have the driver <w>wait</w> at the <w>arrival hall</w>.", words:{wait:"等待","arrival hall":"到达大厅"}, zh:"让司机在到达大厅等。", options:[
+              {text:"Yes, sir. I'll tell him now.", correct:true},
+              {text:"He'll be there, sir.", correct:true},
+              {text:"Yes, I can wait.", correct:false, comeback:"……我是让司机等，不是问你会不会等。"}
+            ]},
+            { en: "Excellent. Be <w>punctual</w> tomorrow.", words:{punctual:"准时的"}, zh:"很好。明天要准时。", options:[
+              {text:"I will, sir.", correct:true},
+              {text:"Understood. I won't be late.", correct:true},
+              {text:"Yes, I am punctual.", correct:false, comeback:"……我是要求你准时，不是让你自夸。"}
+            ]}
+          ],
+          cet6: [
+            { en: "My flight <w>lands</w> at 3 p.m. <w>Confirm</w> the <w>terminal</w>.", words:{lands:"降落",confirm:"确认",terminal:"航站楼"}, zh:"我的航班下午三点降落。确认航站楼。", options:[
+              {text:"I'll confirm it right away.", correct:true},
+              {text:"Yes, sir. I'll check the terminal.", correct:true},
+              {text:"Yes, it lands at three.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Prepare a <w>discreet</w> welcome sign.", words:{discreet:"低调的"}, zh:"准备一个低调的接机牌。", options:[
+              {text:"I'll have it ready, sir.", correct:true},
+              {text:"Yes, sir. Understated and professional.", correct:true},
+              {text:"Yes, I am discreet.", correct:false, comeback:"……我是说牌子低调，不是让你自夸。"}
+            ]},
+            { en: "The flight is <w>delayed</w>. <w>Coordinate</w> with the airline.", words:{delayed:"延误",coordinate:"协调"}, zh:"航班延误了。跟航空公司协调。", options:[
+              {text:"I'll call them now.", correct:true},
+              {text:"I'm on it, sir.", correct:true},
+              {text:"Yes, I'll coordinate.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "<w>Secure</w> a hotel near the airport <w>as a precaution</w>.", words:{secure:"确保得到","as a precaution":"以防万一"}, zh:"确保订到机场附近的酒店，以防万一。", options:[
+              {text:"I'll book one right away.", correct:true},
+              {text:"Already secured, sir.", correct:true},
+              {text:"Yes, as a precaution.", correct:false, comeback:"……你是在复述我的话？"}
+            ]},
+            { en: "Have the driver <w>stand by</w> at the arrival hall.", words:{"stand by":"待命"}, zh:"让司机在到达大厅待命。", options:[
+              {text:"Yes, sir. I'll tell him now.", correct:true},
+              {text:"He'll be standing by, sir.", correct:true},
+              {text:"Yes, I can stand.", correct:false, comeback:"……stand by 是「待命」，不是让你说自己能站。"}
+            ]},
+            { en: "<w>Impeccable</w>. Be <w>punctual</w> tomorrow.", words:{impeccable:"无可挑剔的",punctual:"准时的"}, zh:"无可挑剔。明天要准时。", options:[
+              {text:"I will, sir.", correct:true},
+              {text:"Understood. I won't be late.", correct:true},
+              {text:"Yes, I am punctual.", correct:false, comeback:"……我是要求你准时，不是让你自夸。"}
+            ]}
+          ]
+        }
+      }
+    ]
+  }
+};
+
+const IMPATIENCE_LINES = ["…Do I need to repeat myself?", "Are you even listening?", "This is taking forever.", "我是来找对象的，不是来当家教的。", "My patience is running out."];
+const PRAISE_LINES = ["Hm. Not bad.", "At least you understand English.", "Okay, you're not hopeless.", "Good. Finally."];
+
+let state = { levelKey: null, roleKey: null, sceneIndex: 0, lineIndex: 0, patience: 100, translateCount: 0, learned: [], answered: false, queriedThisLine: new Set(), sceneProgress: [] };
+const $ = id => document.getElementById(id);
+const COST_TRANSLATE = 20, COST_WORD = 8, COST_WRONG = 12, BONUS_RIGHT = 6;
+
+let toastTimer = null;
+function showToast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600); }
+
+function renderLevels() {
+  const list = $('level-list'); list.innerHTML = '';
+  Object.keys(LEVELS).forEach(key => {
+    const l = LEVELS[key];
+    const card = document.createElement('div'); card.className = 'pick-card';
+    card.innerHTML = `<div class="pick-icon">${l.icon}</div><div><div class="pick-name">${l.name}词库</div><div class="pick-desc">${l.desc}</div></div><span class="pick-tag">${l.name}</span>`;
+    card.addEventListener('click', () => selectLevel(key)); list.appendChild(card);
+  });
+}
+function selectLevel(key) { state.levelKey = key; $('screen-level').classList.add('hidden'); $('screen-role').classList.remove('hidden'); renderRoles(); }
+function backToLevel() { $('screen-role').classList.add('hidden'); $('screen-level').classList.remove('hidden'); }
+
+function renderRoles() {
+  const l = LEVELS[state.levelKey]; if (!l) return;
+  $('role-sub').innerHTML = `当前词库：<span style="color:${l.color}">${l.name} · ${l.desc}</span><br>选一个身份，开始对话。`;
+  const list = $('role-list'); list.innerHTML = '';
+  Object.keys(GAME_DATA).forEach(key => {
+    const r = GAME_DATA[key];
+    const card = document.createElement('div'); card.className = 'pick-card';
+    card.innerHTML = `<div class="pick-icon">${r.icon}</div><div><div class="pick-name">${r.name}</div><div class="pick-desc">${r.desc}</div></div>`;
+    card.addEventListener('click', () => startGame(key)); list.appendChild(card);
+  });
+}
+
+function startGame(roleKey) {
+  state.roleKey = roleKey; state.sceneIndex = 0; state.lineIndex = 0; state.patience = 100; state.translateCount = 0; state.learned = []; state.answered = false; state.queriedThisLine = new Set();
+  state.sceneProgress = GAME_DATA[roleKey].scenes.map((_, i) => i === 0 ? 'unlocked' : 'locked');
+  $('screen-role').classList.add('hidden'); $('screen-end').classList.add('hidden'); $('screen-game').classList.remove('hidden'); closeAllOverlays();
+  const l = LEVELS[state.levelKey]; const r = GAME_DATA[roleKey];
+  $('tag-level').textContent = `${l.icon} ${l.name}词库`; $('tag-role').textContent = `${r.icon} ${r.name}`;
+  renderLine();
+}
+
+function renderHero(hero) {
+  const el = $('scene-hero'); if (!hero) { el.innerHTML = ''; return; }
+  if (hero.img) { el.style.background = '#12121a'; el.innerHTML = `<img src="${hero.img}" alt="">${hero.badge ? `<div class="hero-badge">${hero.badge}</div>` : ''}`; }
+  else { el.style.background = hero.grad || '#12121a'; el.innerHTML = `${hero.svg || ''}${hero.badge ? `<div class="hero-badge">${hero.badge}</div>` : ''}`; }
+}
+
+function getCurrentLine() {
+  const role = GAME_DATA[state.roleKey]; if (!role) return null;
+  const scene = role.scenes[state.sceneIndex]; const lines = scene.lines[state.levelKey];
+  return lines[state.lineIndex];
+}
+
+function renderLine() {
+  const role = GAME_DATA[state.roleKey]; const scene = role.scenes[state.sceneIndex]; const line = getCurrentLine(); if (!line) return;
+  state.answered = false; state.queriedThisLine = new Set();
+  renderHero(scene.hero); $('scene-title').textContent = scene.title;
+  let html = line.en.replace(/<w>(.*?)<\/w>/g, (m, w) => `<span class="word" data-w="${w}">${w}</span>`);
+  $('boss-line').innerHTML = html + `<div class="zh-hint" id="zh-hint">${line.zh}</div>`;
+  document.querySelectorAll('#boss-line .word').forEach(el => { el.addEventListener('click', () => onWordClick(el.dataset.w)); });
+  updatePatience(); renderOptions(line); resetTools();
+}
+
+function renderOptions(line) {
+  const box = $('options'); box.innerHTML = ''; $('feedback').className = 'feedback'; $('btn-next').className = 'next-btn';
+  const opts = line.options.map((o, i) => ({...o, _i: i})); shuffle(opts);
+  opts.forEach(opt => { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt'; btn.textContent = opt.text; btn.addEventListener('click', () => onChoose(opt, btn, line)); box.appendChild(btn); });
+}
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } }
+
+function resetTools() { const t = $('btn-translate'); t.disabled = false; t.innerHTML = `🔍 整句翻译<span class="cost">-${COST_TRANSLATE}</span>`; $('btn-tts').disabled = false; }
+
+$('btn-translate').addEventListener('click', () => {
+  if (state.patience <= 0) return; const hint = $('zh-hint'); if (!hint) return;
+  hint.classList.add('show'); state.translateCount++; changePatience(-COST_TRANSLATE);
+  $('btn-translate').disabled = true; $('btn-translate').innerHTML = `已翻译`;
+  if (state.translateCount === 2 || state.translateCount === 4) {
+    const idx = Math.min(state.translateCount / 2 - 1, IMPATIENCE_LINES.length - 1);
+    setTimeout(() => { if (state.patience > 0) { $('boss-face').textContent = '🙄'; $('feedback').className = 'feedback bad show'; $('feedback').textContent = `顾言琛：${IMPATIENCE_LINES[idx]}`; } }, 400);
+  }
+});
+
+function onWordClick(word) {
+  const line = getCurrentLine(); if (!line) return;
+  const zh = line.words && line.words[word]; if (!zh) return;
+  const already = state.queriedThisLine.has(word);
+  if (!already) { state.queriedThisLine.add(word); changePatience(-COST_WORD); if (!state.learned.some(w => w.en === word)) state.learned.push({ en: word, zh }); }
+  if (state.patience <= 0) { gameOver(); return; }
+  const fb = $('feedback'); fb.className = 'feedback bad show';
+  fb.innerHTML = `<b>${word}</b> — ${zh}${already ? '（本句已查过，不再扣耐心）' : ''}`;
+}
+
+function onChoose(opt, btn, line) {
+  if (state.answered) return; const allBtns = [...document.querySelectorAll('.opt')];
+  if (opt.correct) {
+    state.answered = true; btn.classList.add('correct');
+    allBtns.forEach(b => { if (b !== btn) b.classList.add('dim'); b.disabled = true; });
+    Object.keys(line.words || {}).forEach(w => { if (!state.learned.some(x => x.en === w)) state.learned.push({ en: w, zh: line.words[w] }); });
+    changePatience(BONUS_RIGHT);
+    const praise = PRAISE_LINES[Math.floor(Math.random() * PRAISE_LINES.length)];
+    $('boss-face').textContent = '🕴️'; $('feedback').className = 'feedback ok show'; $('feedback').textContent = `顾言琛：${praise}`;
+    $('btn-next').classList.add('show'); $('btn-next').onclick = nextStep;
+  } else {
+    btn.classList.add('wrong'); btn.disabled = true; changePatience(-COST_WRONG);
+    $('boss-face').textContent = '😤'; $('feedback').className = 'feedback bad show'; $('feedback').textContent = `顾言琛：${opt.comeback || '……'}`;
+    $('app').classList.add('shake'); setTimeout(() => $('app').classList.remove('shake'), 400);
+    if (state.patience <= 0) gameOver();
+  }
+}
+
+function nextStep() {
+  const role = GAME_DATA[state.roleKey]; const scene = role.scenes[state.sceneIndex]; const lines = scene.lines[state.levelKey];
+  state.lineIndex++;
+  if (state.lineIndex < lines.length) { renderLine(); } else { finishScene(); }
+}
+
+function finishScene() {
+  const role = GAME_DATA[state.roleKey]; const total = role.scenes.length;
+  state.sceneProgress[state.sceneIndex] = 'completed';
+  const hasNext = state.sceneIndex + 1 < total;
+  if (hasNext && state.sceneProgress[state.sceneIndex + 1] === 'locked') state.sceneProgress[state.sceneIndex + 1] = 'unlocked';
+  $('btn-next').classList.remove('show'); showSceneDone(hasNext);
+}
+
+function showSceneDone(hasNext) {
+  const scene = GAME_DATA[state.roleKey].scenes[state.sceneIndex];
+  $('done-scene-name').textContent = scene.title;
+  $('done-stats').innerHTML = `剩余耐心值 <b>${state.patience}</b> · 已学表达 <b>${state.learned.length}</b> 个`;
+  const btn = $('btn-go-next'); btn.textContent = hasNext ? '进入下一场景 →' : '查看最终结果 →';
+  btn.onclick = () => { closeAllOverlays(); if (hasNext) { changePatience(15); state.sceneIndex++; state.lineIndex = 0; renderLine(); } else { showEnding(); } };
+  $('overlay-done').classList.remove('hidden');
+}
+
+function openMenu() {
+  try { renderMenu(); } catch (e) { console.error(e); $('menu-list').innerHTML = '<div style="text-align:center;color:#999;padding:18px;font-size:13px;">菜单加载失败，请返回开始页重试</div>'; }
+  $('overlay-menu').classList.remove('hidden');
+}
+function closeMenu() { $('overlay-menu').classList.add('hidden'); }
+
+function renderMenu() {
+  const role = GAME_DATA[state.roleKey]; if (!role) throw new Error('no role');
+  const l = LEVELS[state.levelKey]; const progress = state.sceneProgress || [];
+  const doneCount = progress.filter(s => s === 'completed').length;
+  $('menu-sub').textContent = `${l.name}词库 · ${role.name} · 已完成 ${doneCount}/${role.scenes.length}`;
+  const list = $('menu-list'); list.innerHTML = '';
+  role.scenes.forEach((scene, i) => {
+    const status = progress[i] || 'locked'; const isCurrent = i === state.sceneIndex;
+    const item = document.createElement('div'); item.className = 'menu-item';
+    if (status === 'locked') item.classList.add('locked');
+    if (isCurrent) item.classList.add('current');
+    let badgeText, badgeClass = '';
+    if (status === 'locked') { badgeText = '未解锁'; }
+    else if (status === 'completed') { badgeText = '✓ 已完成'; badgeClass = 'done'; }
+    else if (isCurrent) { badgeText = '进行中'; badgeClass = 'cur'; }
+    else { badgeText = '已解锁'; }
+    item.innerHTML = `<div class="menu-idx">${status === 'locked' ? '🔒' : i + 1}</div><div style="flex:1"><div class="menu-name">${scene.title}</div><div class="menu-badge ${badgeClass}">${badgeText}</div></div>`;
+    if (status !== 'locked') item.addEventListener('click', () => goToScene(i));
+    list.appendChild(item);
+  });
+  const curScene = role.scenes[state.sceneIndex]; if (!curScene) return;
+  const lines = curScene.lines[state.levelKey]; const finished = state.lineIndex >= lines.length;
+  $('btn-close-menu').textContent = finished ? '返回场景结果' : '继续当前对话';
+}
+
+function goToScene(i) {
+  if (state.sceneProgress[i] === 'locked') return;
+  const role = GAME_DATA[state.roleKey]; const lines = role.scenes[i].lines[state.levelKey];
+  if (i === state.sceneIndex && state.lineIndex < lines.length) { closeAllOverlays(); return; }
+  closeAllOverlays(); state.sceneIndex = i; state.lineIndex = 0; renderLine();
+}
+
+function backToStart() {
+  closeAllOverlays();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  state = { levelKey: null, roleKey: null, sceneIndex: 0, lineIndex: 0, patience: 100, translateCount: 0, learned: [], answered: false, queriedThisLine: new Set(), sceneProgress: [] };
+  $('screen-game').classList.add('hidden'); $('screen-end').classList.add('hidden'); $('screen-role').classList.add('hidden'); $('screen-level').classList.remove('hidden');
+  showToast('已回到游戏开始');
+}
+
+function closeAllOverlays() { $('overlay-done').classList.add('hidden'); $('overlay-menu').classList.add('hidden'); }
+
+function bindClick(id, fn) { const el = $(id); if (el) el.addEventListener('click', fn); }
+bindClick('btn-menu', openMenu);
+bindClick('btn-home', backToStart);
+bindClick('btn-back-level', backToLevel);
+bindClick('btn-open-menu', openMenu);
+bindClick('btn-back-start-1', backToStart);
+bindClick('btn-back-start-2', backToStart);
+bindClick('btn-close-menu', () => {
+  closeMenu(); const role = GAME_DATA[state.roleKey]; if (!role) return;
+  const lines = role.scenes[state.sceneIndex].lines[state.levelKey];
+  if (state.lineIndex >= lines.length) $('overlay-done').classList.remove('hidden');
+});
+
+function changePatience(delta) {
+  state.patience = Math.max(0, Math.min(100, state.patience + delta)); updatePatience();
+  if (state.patience <= 0 && !state.answered) setTimeout(gameOver, 600);
+}
+function updatePatience() {
+  const p = state.patience; $('patience-fill').style.width = p + '%'; $('patience-label').textContent = `耐心值 ${p}`;
+  const fill = $('patience-fill');
+  if (p < 30) fill.style.background = 'linear-gradient(90deg, #b5495b, #e08a9a)';
+  else if (p < 60) fill.style.background = 'linear-gradient(90deg, #c98a3e, #e0b06a)';
+  else fill.style.background = 'linear-gradient(90deg, #d4af7a, #f0d9b5)';
+}
+
+function gameOver() {
+  closeAllOverlays(); $('screen-game').classList.add('hidden'); $('screen-end').classList.remove('hidden');
+  $('result').innerHTML = `<h2 class="lose">对话中断</h2><p>顾言琛看了一眼手表，转身走了。<br>「Forget it. This is a waste of my time.」<br><br>你的耐心值耗尽了。</p>${renderWordbook()}<button class="restart-btn" id="btn-restart-1" type="button">重新开始</button>`;
+  bindClick('btn-restart-1', backToStart);
+}
+
+function showEnding() {
+  closeAllOverlays(); const l = LEVELS[state.levelKey]; const r = GAME_DATA[state.roleKey];
+  $('screen-game').classList.add('hidden'); $('screen-end').classList.remove('hidden');
+  $('result').innerHTML = `<h2 class="win">🎉 你接住了顾总</h2><p>顾言琛：Good. See you next time.<br><br>词库：${l.icon} ${l.name} · 角色：${r.icon} ${r.name}<br>剩余耐心值：${state.patience}</p>${renderWordbook()}<button class="restart-btn" id="btn-restart-2" type="button">再玩一次</button>`;
+  bindClick('btn-restart-2', backToStart);
+}
+
+function renderWordbook() {
+  if (state.learned.length === 0) return '';
+  return `<div class="wordbook"><h3>本局学到的表达（${state.learned.length}）</h3>${state.learned.map(w => `<div class="word-item"><span class="en">${w.en}</span><span class="zh">${w.zh}</span></div>`).join('')}</div>`;
+}
+
+let bossVoice = null, voicesReady = false;
+const MALE_VOICE_KEYS = ['male','daniel','alex','fred','arthur','guy','david','mark','james','ryan','tom','oliver','google uk english male','microsoft guy','microsoft david','microsoft mark'];
+function loadBossVoice() {
+  if (!('speechSynthesis' in window)) return false;
+  const voices = speechSynthesis.getVoices(); if (!voices || voices.length === 0) return false;
+  voicesReady = true;
+  const enVoices = voices.filter(v => /^en([-_]|$)/i.test(v.lang || ''));
+  const pool = enVoices.length ? enVoices : voices;
+  bossVoice = pool.find(v => /male/i.test(v.name));
+  if (!bossVoice) bossVoice = pool.find(v => { const n = (v.name || '').toLowerCase(); return MALE_VOICE_KEYS.some(k => k !== 'male' && n.includes(k)); });
+  if (!bossVoice) bossVoice = pool[0] || null;
+  return true;
+}
+if ('speechSynthesis' in window) {
+  loadBossVoice(); speechSynthesis.onvoiceschanged = loadBossVoice;
+  setTimeout(loadBossVoice, 200); setTimeout(loadBossVoice, 800); setTimeout(loadBossVoice, 2000);
+}
+function speakBoss(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel(); if (!voicesReady) loadBossVoice();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.85; u.pitch = 0.75; u.volume = 1;
+  if (bossVoice) { u.voice = bossVoice; u.lang = bossVoice.lang || 'en-US'; }
+  setTimeout(() => speechSynthesis.speak(u), 30);
+}
+$('btn-tts').addEventListener('click', () => { const line = getCurrentLine(); if (!line) return; const text = line.en.replace(/<[^>]+>/g, ''); speakBoss(text); });
+
+renderLevels();
+</script>
+</body>
+</html>

@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>你是个能获得好运的人吗？｜路径容错与止损力测评</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background-color: #FAF8F4;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card-surface {
+      background: #FFFFFF;
+      border: 1px solid #EAE5DC;
+      box-shadow: 0 8px 24px -8px rgba(30, 41, 59, 0.06);
+    }
+    .option-btn {
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .option-btn:active {
+      transform: scale(0.985);
+    }
+    .option-btn.selected {
+      border-color: #059669;
+      background-color: #ECFDF5;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2);
+    }
+    .fade-slide-in {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.08); opacity: 0.45; }
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Navigation Bar (Mobile Compact) -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#FAF8F4]/92 border-b border-[#EAE5DC]">
+    <div class="max-w-lg mx-auto px-4 h-12 flex items-center justify-between gap-2">
+      <button id="nav-home-btn" type="button" class="flex items-center gap-2 text-left focus:outline-none">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-600 text-white shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/>
+          </svg>
+        </span>
+        <span class="font-bold text-sm text-slate-800 tracking-tight">好运结构测评</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="theory-open-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-emerald-700 border border-[#E2DDD3] bg-white">
+          <span>模型拆解</span>
+        </button>
+        <button id="sound-toggle-btn" type="button" aria-label="切换音效" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-600 border border-[#E2DDD3] bg-white">
+          <svg id="sound-icon-on" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <svg id="sound-icon-off" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container (Mobile-First max-w-lg) -->
+  <main class="max-w-lg mx-auto px-3.5 py-4 sm:py-7">
+
+    <!-- VIEW 1: INTRO -->
+    <section id="view-intro" class="fade-slide-in">
+      <div class="card-surface rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-emerald-100/60 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold mb-3.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>《为什么你总觉得自己运气不好？》测评版</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug mb-2.5">
+            你是个能获得好运的人吗？
+          </h1>
+
+          <p class="text-slate-600 text-sm leading-relaxed mb-5">
+            运气不是玄学，而是<strong>“你是否被允许犯错的空间”</strong>。8 道现实抉择，犀利诊断你是走错了低容错路径，还是正在把好运握在手里。
+          </p>
+
+          <!-- Compact 2x2 Dimension Pills -->
+          <div class="grid grid-cols-2 gap-2.5 mb-6">
+            <div class="p-3 rounded-2xl bg-[#FAF8F4] border border-[#EAE5DC]">
+              <div class="text-xs font-bold text-emerald-700 mb-0.5">01 路径容错度</div>
+              <p class="text-[11px] text-slate-500 leading-snug">留退路，不盲目死磕最优解</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF8F4] border border-[#EAE5DC]">
+              <div class="text-xs font-bold text-amber-700 mb-0.5">02 止损果断度</div>
+              <p class="text-[11px] text-slate-500 leading-snug">苗头不对，敢早早体面退场</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF8F4] border border-[#EAE5DC]">
+              <div class="text-xs font-bold text-sky-700 mb-0.5">03 风险对等感</div>
+              <p class="text-[11px] text-slate-500 leading-snug">避开“我扛雷、你躺赢”的局</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF8F4] border border-[#EAE5DC]">
+              <div class="text-xs font-bold text-rose-700 mb-0.5">04 清醒转化力</div>
+              <p class="text-[11px] text-slate-500 leading-snug">用清醒筛选人，而不是内耗</p>
+            </div>
+          </div>
+
+          <button id="start-quiz-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-emerald-600/20 transition-all">
+            <span>开始 8 题犀利测评</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+          <p class="text-[11px] text-slate-400 text-center mt-2.5">约 90 秒完成 · 支持生成诊断卡图片保存</p>
+
+          <!-- Previous record badge if exists -->
+          <div id="last-record-banner" class="hidden mt-4 pt-3 border-t border-[#EAE5DC] flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="last-record-text" class="truncate"></span>
+            <button id="view-last-result-btn" type="button" class="text-emerald-700 font-semibold hover:underline shrink-0">看上次报告</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: QUIZ -->
+    <section id="view-quiz" class="hidden">
+      <div class="card-surface rounded-3xl p-4 sm:p-6">
+        <!-- Progress Header -->
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span id="quiz-scene-tag" class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold"></span>
+          <span id="quiz-progress-text" class="text-xs font-bold text-slate-500 tabular-nums">1 / 8</span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 bg-[#F1EDE4] rounded-full overflow-hidden mb-5">
+          <div id="quiz-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 12.5%"></div>
+        </div>
+
+        <!-- Question Body -->
+        <div id="quiz-question-container" class="fade-slide-in">
+          <h2 id="quiz-question-title" class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-1.5"></h2>
+          <p id="quiz-question-context" class="text-xs text-slate-500 leading-relaxed mb-4"></p>
+
+          <!-- Options List -->
+          <div id="quiz-options-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Quiz Footer Controls -->
+        <div class="mt-5 pt-3.5 border-t border-[#EAE5DC] flex items-center justify-between">
+          <button id="quiz-prev-btn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:pointer-events-none">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+            <span>上一题</span>
+          </button>
+
+          <button id="quiz-next-btn" type="button" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-35 disabled:pointer-events-none">
+            <span id="quiz-next-label">下一题</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ANALYZING -->
+    <section id="view-analyzing" class="hidden">
+      <div class="card-surface rounded-3xl p-8 text-center flex flex-col items-center justify-center min-h-[280px]">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-4 pulse-ring">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 mb-1">正在计算你的容错率与风险结构…</h2>
+        <p class="text-xs text-slate-500">即将生成雷达图与专属诊断卡</p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RESULT -->
+    <section id="view-result" class="hidden space-y-3.5 fade-slide-in">
+      <!-- Top Summary + Radar Card -->
+      <div class="card-surface rounded-3xl p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-[#EAE5DC]">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="result-badge-svg" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"></div>
+            <div class="min-w-0">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1">诊断结论</span>
+              <h1 id="result-archetype-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate"></h1>
+              <p id="result-archetype-subtitle" class="text-xs text-slate-500 mt-0.5 line-clamp-2"></p>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0 pl-2">
+            <div class="text-[10px] font-medium text-slate-400">好运结构分</div>
+            <div class="flex items-baseline justify-end gap-0.5">
+              <span id="result-total-score" class="text-3xl font-extrabold tabular-nums">0</span>
+              <span class="text-xs text-slate-400">/100</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Radar Chart -->
+        <div class="relative h-56 sm:h-64 w-full my-2">
+          <canvas id="luck-radar-chart"></canvas>
+        </div>
+
+        <!-- Compact 2x2 Dimension Bars -->
+        <div id="result-dimensions-list" class="grid grid-cols-2 gap-2.5 pt-2"></div>
+      </div>
+
+      <!-- Sharp Diagnosis Card -->
+      <div class="card-surface rounded-3xl p-4 sm:p-6">
+        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">
+          <span class="w-1.5 h-4 rounded-full bg-emerald-600 inline-block"></span>
+          <span>一针见血的诊断</span>
+        </h2>
+        <p id="result-diagnosis-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3"></p>
+        <div id="result-highlight-box" class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 leading-relaxed"></div>
+      </div>
+
+      <!-- Concise 3 Prescriptions Card -->
+      <div class="card-surface rounded-3xl p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-amber-500 inline-block"></span>
+            <span>3 条“换位置”建议</span>
+          </h2>
+          <span id="result-weakest-tag" class="text-[11px] font-semibold text-rose-600"></span>
+        </div>
+
+        <div id="result-advice-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Sticky-feel Mobile Action Buttons -->
+      <div class="grid grid-cols-2 gap-2.5 pt-1 pb-6">
+        <button id="save-card-btn" type="button" class="col-span-2 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-all">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>保存诊断卡（生成图片）</span>
+        </button>
+        <button id="copy-result-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>复制文字摘要</span>
+        </button>
+        <button id="restart-quiz-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 font-semibold text-xs sm:text-sm transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span>重新测一次</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Card Preview Modal (For Mobile Long-Press Save & Desktop Download) -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3.5 bg-slate-900/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#EAE5DC]">
+      <div class="px-4 py-3 border-b border-[#EAE5DC] flex items-center justify-between">
+        <span class="text-sm font-bold text-slate-900">你的专属诊断卡</span>
+        <button id="card-modal-close" type="button" aria-label="关闭" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-3.5 overflow-y-auto bg-[#FAF8F4] flex-1 flex flex-col items-center">
+        <img id="generated-card-img" src="" alt="好运结构诊断卡" class="w-full h-auto rounded-2xl shadow-md border border-[#E2DDD3]" />
+        <p class="text-[11px] text-slate-500 text-center mt-2.5">手机端可直接<strong>长按上方图片</strong>保存到相册</p>
+      </div>
+      <div class="p-3 border-t border-[#EAE5DC] bg-white">
+        <a id="download-card-link" href="#" download="好运结构诊断卡.png" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm">
+          <span>下载 PNG 图片</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theory Modal (Concise) -->
+  <div id="theory-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[82vh] overflow-y-auto p-5 shadow-2xl border border-[#EAE5DC]">
+      <div class="flex items-center justify-between gap-3 mb-3 pb-2.5 border-b border-[#EAE5DC]">
+        <h2 class="text-base font-bold text-slate-900">底层模型拆解</h2>
+        <button id="theory-close-btn" type="button" aria-label="关闭弹窗" class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <div class="p-3 rounded-xl bg-[#FAF8F4] border border-[#EAE5DC]">
+          <strong class="text-slate-800 block mb-0.5">1. 运气 = 容错空间</strong>
+          错一次就清算的“低容错局”里，再聪明也会体验成运气差。
+        </div>
+        <div class="p-3 rounded-xl bg-[#FAF8F4] border border-[#EAE5DC]">
+          <strong class="text-slate-800 block mb-0.5">2. 性格拉长风险周期</strong>
+          高责任感＋延迟止损，会让你在烂局里耗太久，承担大量尾部风险。
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+          <strong class="block mb-0.5">3. 破局不是转运，是换位置</strong>
+          不追最优解、只进风险对等局、敢早退场、把清醒用来筛选而非自责。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Sharp, High-Differentiation Scoring Model (0 to 5)
+      //    Deliberately bad choices score 0; passive score 1-2; structural mastery scores 4-5.
+      //    Options differentiate dimensions so radar shapes vary sharply across personas!
+      // ==========================================
+      const DIMENSIONS = {
+        margin:   { name: '路径容错度', short: '路径容错', color: '#059669' },
+        stoploss: { name: '止损果断度', short: '止损果断', color: '#D97706' },
+        symmetry: { name: '风险对等感', short: '风险对等', color: '#0284C7' },
+        clarity:  { name: '清醒转化力', short: '清醒转化', color: '#E11D48' }
+      };
+
+      const QUESTIONS = [
+        {
+          id: 'q1',
+          tag: '01 · 机会抉择',
+          title: '摆在面前两个机会：A 光环很大但错一次就没退路；B 没那么光鲜但留足了缓冲和副业余地。',
+          context: '低容错区死磕“最优解”，是觉得自己倒霉的开始。',
+          options: [
+            { label: 'A', text: '冲 A！人就该逼自己一把，退路是弱者才考虑的。', scores: { margin: 0, stoploss: 2, symmetry: 1, clarity: 0 } },
+            { label: 'B', text: '怕错过好机会硬选了 A，结果每天提心吊胆怕出错。', scores: { margin: 0, stoploss: 0, symmetry: 1, clarity: 1 } },
+            { label: 'C', text: '先算失败底线，果断选 B，把“输得起”放第一位。', scores: { margin: 5, stoploss: 3, symmetry: 4, clarity: 4 } },
+            { label: 'D', text: '摸清 A 的退出机制，发现无缓冲后立刻放弃 A 选 B。', scores: { margin: 5, stoploss: 5, symmetry: 4, clarity: 5 } }
+          ]
+        },
+        {
+          id: 'q2',
+          tag: '02 · 不对等合作',
+          title: '资源方找你合作：对方只出名义，前期垫付时间、垫钱和核心背锅风险全由你扛。',
+          context: '你输了完蛋、对方输了无所谓，这就是典型不对等局。',
+          options: [
+            { label: 'A', text: '觉得难得有大树靠，先吃亏扛下所有前期成本再说。', scores: { margin: 0, stoploss: 0, symmetry: 0, clarity: 0 } },
+            { label: 'B', text: '心里觉得亏，但碍于面子不好意思提条件，还是答应了。', scores: { margin: 1, stoploss: 0, symmetry: 0, clarity: 2 } },
+            { label: 'C', text: '摊开算账：若他零代价而我伤筋动骨，直接婉拒。', scores: { margin: 4, stoploss: 4, symmetry: 5, clarity: 5 } },
+            { label: 'D', text: '重设边界：要求先小成本测试，或对方先出等价筹码。', scores: { margin: 5, stoploss: 4, symmetry: 5, clarity: 5 } }
+          ]
+        },
+        {
+          id: 'q3',
+          tag: '03 · 沉没成本',
+          title: '认真投入大半年的项目或工作，最近发现逻辑走不通、大环境也在下滑，你会？',
+          context: '很多人的“好运”，不是判断更准，而是退出更早。',
+          options: [
+            { label: 'A', text: '投入太多了撤太亏！加倍熬夜优化，赌它能翻盘。', scores: { margin: 0, stoploss: 0, symmetry: 1, clarity: 0 } },
+            { label: 'B', text: '早看清不对劲了，但惯性使然拖一天算一天，直到被耗干。', scores: { margin: 1, stoploss: 0, symmetry: 1, clarity: 3 } },
+            { label: 'C', text: '认清沉没成本不是成本，立刻定撤退期限，体面抽身。', scores: { margin: 4, stoploss: 5, symmetry: 4, clarity: 5 } },
+            { label: 'D', text: '打包可复用经验迅速离场，切去容错率更高的赛道。', scores: { margin: 5, stoploss: 5, symmetry: 4, clarity: 4 } }
+          ]
+        },
+        {
+          id: 'q4',
+          tag: '04 · 协作背锅',
+          title: '多人任务出了岔子，上游也有漏洞，但因为你是最后交付环，火气全撒你头上。',
+          context: '高责任感＋低索取，在复杂局里最容易替人扛代价。',
+          options: [
+            { label: 'A', text: '先全盘自责“都怪我没盯紧”，默默扛下所有补救成本。', scores: { margin: 1, stoploss: 1, symmetry: 0, clarity: 0 } },
+            { label: 'B', text: '嘴上忍着不说，心里委屈爆炸，感叹老实人总倒霉。', scores: { margin: 0, stoploss: 0, symmetry: 1, clarity: 1 } },
+            { label: 'C', text: '用事实划清边界：我该改的改，系统漏洞该谁兜底谁兜底。', scores: { margin: 4, stoploss: 3, symmetry: 5, clarity: 5 } },
+            { label: 'D', text: '处理完立刻评估团队：若总让守规则者扛雷，准备换组。', scores: { margin: 5, stoploss: 5, symmetry: 5, clarity: 5 } }
+          ]
+        },
+        {
+          id: 'q5',
+          tag: '05 · 关系消耗',
+          title: '进入一段感情或长期合作，开始前很谨慎，但后来发现对方情绪失控或长期单边索取。',
+          context: '开始前谨慎、开始后死磕，会拉长你的坏结果周期。',
+          options: [
+            { label: 'A', text: '当初自己选的，总想“再包容磨合一下会变好”，一拖几年。', scores: { margin: 0, stoploss: 0, symmetry: 0, clarity: 0 } },
+            { label: 'B', text: '早就看透问题，但怕折腾怕闹僵，继续在消耗里耗着。', scores: { margin: 1, stoploss: 0, symmetry: 1, clarity: 3 } },
+            { label: 'C', text: '改问“这段关系值不值得我继续担消耗风险”，立止损线。', scores: { margin: 4, stoploss: 5, symmetry: 5, clarity: 5 } },
+            { label: 'D', text: '确认对方不愿共担风险，宁可短痛也要早早退场。', scores: { margin: 5, stoploss: 5, symmetry: 5, clarity: 4 } }
+          ]
+        },
+        {
+          id: 'q6',
+          tag: '06 · 踩坑复盘',
+          title: '做足功课才做的理性决定（买房/理财/跳槽），还是因外部突发变化踩了坑。你怎么消化？',
+          context: '清醒用来反复自责就是负担，用来调站位才是武器。',
+          options: [
+            { label: 'A', text: '深度怀疑自己：“都这么努力了还踩坑，我就是命不好。”', scores: { margin: 0, stoploss: 0, symmetry: 1, clarity: 0 } },
+            { label: 'B', text: '反复反刍细节自责“当时多看一眼就好了”，半年走不出。', scores: { margin: 1, stoploss: 1, symmetry: 2, clarity: 0 } },
+            { label: 'C', text: '区分决策与容错：下次只拿输得起的仓位上桌，不押身家。', scores: { margin: 5, stoploss: 3, symmetry: 4, clarity: 5 } },
+            { label: 'D', text: '把教训写成“一票否决清单”，同结构的人和局以后直接绕开。', scores: { margin: 4, stoploss: 5, symmetry: 5, clarity: 5 } }
+          ]
+        },
+        {
+          id: 'q7',
+          tag: '07 · 规则博弈',
+          title: '你一直踏实守规则，最近却发现一个爱甩锅、会钻空子的人反而拿到了好资源。',
+          context: '守规则的人承担成本时，光靠在原地更努力换不来转运。',
+          options: [
+            { label: 'A', text: '一边气愤不公一边放不下原则，在原地加倍内卷干苦活。', scores: { margin: 0, stoploss: 0, symmetry: 0, clarity: 0 } },
+            { label: 'B', text: '心灰意冷开始摆烂：“努力没用，那我也混日子算了。”', scores: { margin: 1, stoploss: 1, symmetry: 1, clarity: 1 } },
+            { label: 'C', text: '认清局势，不再把筹码押在这一个评价体系，建外部退路。', scores: { margin: 5, stoploss: 4, symmetry: 4, clarity: 5 } },
+            { label: 'D', text: '守底线但不当老实人，同时把精力转向更认账透明的赛道。', scores: { margin: 5, stoploss: 5, symmetry: 5, clarity: 5 } }
+          ]
+        },
+        {
+          id: 'q8',
+          tag: '08 · 筹码配置',
+          title: '存下了一笔应急余粮，或难得有了一段自由时间，你会优先怎么用？',
+          context: '有“随时退出”的底气，运气才会开始站在你这边。',
+          options: [
+            { label: 'A', text: '全押进“要么翻倍要么归零”的激进目标，想一口气改命。', scores: { margin: 0, stoploss: 1, symmetry: 1, clarity: 0 } },
+            { label: 'B', text: '怕被淘汰，报一堆很贵很累的班把时间再次塞满。', scores: { margin: 1, stoploss: 1, symmetry: 2, clarity: 1 } },
+            { label: 'C', text: '优先留足“随时能辞职/退出烂局”的现金安全垫。', scores: { margin: 5, stoploss: 4, symmetry: 5, clarity: 4 } },
+            { label: 'D', text: '留足安全垫后，用极小可承受成本测试新方向，多铺退路。', scores: { margin: 5, stoploss: 5, symmetry: 4, clarity: 5 } }
+          ]
+        }
+      ];
+
+      const MAX_DIM_SCORES = { margin: 0, stoploss: 0, symmetry: 0, clarity: 0 };
+      QUESTIONS.forEach(q => {
+        Object.keys(MAX_DIM_SCORES).forEach(dim => {
+          MAX_DIM_SCORES[dim] += Math.max(...q.options.map(o => o.scores[dim]));
+        });
+      });
+
+      // ==========================================
+      // 2. Sharp Archetypes (5 Tiers for High Differentiation)
+      // ==========================================
+      const ARCHETYPES = {
+        breaker: {
+          title: '高容错破局者',
+          subtitle: '从不把自己逼进死胡同的“结构幸运儿”',
+          scoreColor: 'text-emerald-600',
+          hexColor: '#059669',
+          badgeBg: 'bg-emerald-100 text-emerald-700',
+          svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>',
+          diagnosis: '外人看你总有好运，其实是因为你入局前先看退路、不对等时敢拒绝、消耗时早退场。你把容错率握在手里，时间自然会把迟到的好运带给你。',
+          highlight: '继续守住“输得起”和“风险对等”两条底线，别被短期光环诱惑进零容错局。'
+        },
+        overthinker: {
+          title: '清醒内耗型',
+          subtitle: '看懂了所有规则，却忘了给自己留逃生门',
+          scoreColor: 'text-sky-600',
+          hexColor: '#0284C7',
+          badgeBg: 'bg-sky-100 text-sky-700',
+          svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+          diagnosis: '你聪明且认真，能一眼看穿局里的漏洞，却把“清醒”全用来反复自责，而不是用来退出。用高水平决策玩低容错游戏，受挫时自然容易怀疑自己命不好。',
+          highlight: '破局钥匙：把“我做得对不对”换成“这事值不值得我担风险”。'
+        },
+        delayer: {
+          title: '延迟止损型',
+          subtitle: '不是运气差，是在烂局里多留了太久',
+          scoreColor: 'text-amber-600',
+          hexColor: '#D97706',
+          badgeBg: 'bg-amber-100 text-amber-700',
+          svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+          diagnosis: '你高责任感、低索取，开始前谨慎、开始后死磕。但在竞争环境里，这让你总成为“最后一个退场的人”——好结果来得慢，坏结果拖得久，扛了太多尾部风险。',
+          highlight: '破局钥匙：很多人的好运，不是判断更准，而是退出更早。'
+        },
+        gambler: {
+          title: '单边冒险型',
+          subtitle: '很敢拼，但一旦踩空一次就会伤筋动骨',
+          scoreColor: 'text-rose-600',
+          hexColor: '#E11D48',
+          badgeBg: 'bg-rose-100 text-rose-700',
+          svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+          diagnosis: '你行动力不弱，但经常在没护城河时过早进入高风险博弈——追逐零容错的“最优解”，或在合作里单边垫付成本。失败等于清算的局里，谁都显得运气差。',
+          highlight: '破局钥匙：别赌下一次赢，先把“随时能退出”的安全垫建起来。'
+        },
+        danger: {
+          title: '零容错死胡同',
+          subtitle: '警报！你正在亲手关掉自己所有的退路',
+          scoreColor: 'text-rose-700',
+          hexColor: '#BE123C',
+          badgeBg: 'bg-rose-100 text-rose-700',
+          svg: '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+          diagnosis: '你在几乎所有关键节点都选了“硬扛、不退、单边吃亏、事后自责”。你不是命不好，而是把自己锁死在了一个错一次就重伤的结构里，急需立刻减负换位。',
+          highlight: '当务之急：停掉所有单方面消耗你的事，先活下来、留出缓冲，再谈翻盘。'
+        }
+      };
+
+      const ADVICE_BANK = {
+        margin: {
+          title: '放弃最优解，先留逃生门',
+          detail: '优先选“可撤退、输得起”的路，活下来比证明自己重要。'
+        },
+        stoploss: {
+          title: '定好“早退场”止损线',
+          detail: '入局前写好撤退信号，别用“再等等”拉长坏结果周期。'
+        },
+        symmetry: {
+          title: '只进“风险对等”的局',
+          detail: '警惕你输完蛋、对方无所谓的合作，拒绝无偿替人扛雷。'
+        },
+        clarity: {
+          title: '把清醒用来筛选，别用来内耗',
+          detail: '少问“我做错了啥”，多问“这事值不值得我担这个风险”。'
+        }
+      };
+
+      // ==========================================
+      // 3. State & Audio Helper
+      // ==========================================
+      const STORAGE_KEY = 'luck_structure_last_result_v3';
+      let state = {
+        view: 'intro',
+        currentIdx: 0,
+        answers: new Array(QUESTIONS.length).fill(null),
+        soundEnabled: true,
+        lastResult: null
+      };
+      let radarChart = null;
+      let audioCtx = null;
+
+      function playTone(freq, duration = 0.07, type = 'sine', gainVal = 0.05) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      // ==========================================
+      // 4. View Switching & Rendering
+      // ==========================================
+      const views = {
+        intro: document.getElementById('view-intro'),
+        quiz: document.getElementById('view-quiz'),
+        analyzing: document.getElementById('view-analyzing'),
+        result: document.getElementById('view-result')
+      };
+
+      function switchView(name) {
+        state.view = name;
+        Object.keys(views).forEach(k => {
+          views[k].classList.toggle('hidden', k !== name);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderQuestion() {
+        const q = QUESTIONS[state.currentIdx];
+        const total = QUESTIONS.length;
+        const selectedOptionIdx = state.answers[state.currentIdx];
+
+        document.getElementById('quiz-scene-tag').textContent = q.tag;
+        document.getElementById('quiz-progress-text').textContent = `${state.currentIdx + 1} / ${total}`;
+        document.getElementById('quiz-progress-bar').style.width = `${((state.currentIdx + 1) / total) * 100}%`;
+
+        const container = document.getElementById('quiz-question-container');
+        container.classList.remove('fade-slide-in');
+        void container.offsetWidth;
+        container.classList.add('fade-slide-in');
+
+        document.getElementById('quiz-question-title').textContent = q.title;
+        document.getElementById('quiz-question-context').textContent = q.context;
+
+        const listEl = document.getElementById('quiz-options-list');
+        listEl.innerHTML = '';
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `option-btn w-full text-left p-3.5 rounded-2xl border border-[#E2DDD3] bg-white flex items-start gap-3 ${selectedOptionIdx === idx ? 'selected' : ''}`;
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${selectedOptionIdx === idx ? 'bg-emerald-600 text-white' : 'bg-[#F3EFE6] text-slate-700'}">${opt.label}</span>
+            <span class="text-sm text-slate-800 leading-snug">${opt.text}</span>
+          `;
+          btn.addEventListener('click', () => handleSelectOption(idx));
+          listEl.appendChild(btn);
+        });
+
+        document.getElementById('quiz-prev-btn').disabled = state.currentIdx === 0;
+        const nextBtn = document.getElementById('quiz-next-btn');
+        nextBtn.disabled = selectedOptionIdx === null;
+        document.getElementById('quiz-next-label').textContent = state.currentIdx === total - 1 ? '出诊断结果' : '下一题';
+      }
+
+      function handleSelectOption(optionIdx) {
+        state.answers[state.currentIdx] = optionIdx;
+        playTone(520 + optionIdx * 60);
+        renderQuestion();
+
+        clearTimeout(handleSelectOption._advanceTimer);
+        handleSelectOption._advanceTimer = setTimeout(() => {
+          if (state.view !== 'quiz') return;
+          if (state.currentIdx < QUESTIONS.length - 1) {
+            state.currentIdx++;
+            renderQuestion();
+          } else {
+            finishQuiz();
+          }
+        }, 250);
+      }
+
+      function computeResult() {
+        const raw = { margin: 0, stoploss: 0, symmetry: 0, clarity: 0 };
+        QUESTIONS.forEach((q, qIdx) => {
+          const ansIdx = state.answers[qIdx];
+          if (ansIdx !== null && q.options[ansIdx]) {
+            const sc = q.options[ansIdx].scores;
+            Object.keys(raw).forEach(dim => {
+              raw[dim] += sc[dim];
+            });
+          }
+        });
+
+        const scores = {};
+        Object.keys(raw).forEach(dim => {
+          const maxVal = MAX_DIM_SCORES[dim] || 1;
+          scores[dim] = Math.round((raw[dim] / maxVal) * 100);
+        });
+
+        const totalScore = Math.round(
+          (scores.margin + scores.stoploss + scores.symmetry + scores.clarity) / 4
+        );
+
+        const sortedDims = Object.keys(scores).sort((a, b) => scores[a] - scores[b]);
+        const weakest = sortedDims[0];
+
+        let archetypeKey = 'overthinker';
+        if (totalScore < 28) {
+          archetypeKey = 'danger';
+        } else if (totalScore >= 78) {
+          archetypeKey = 'breaker';
+        } else if (weakest === 'stoploss') {
+          archetypeKey = 'delayer';
+        } else if (weakest === 'margin' || weakest === 'symmetry') {
+          archetypeKey = 'gambler';
+        } else {
+          archetypeKey = 'overthinker';
+        }
+
+        // Extra sharp check: if totalScore >= 78 and all dims >= 60 -> breaker; if totalScore >= 78 but one dim < 60, still keep breaker if total >= 82
+        if (totalScore >= 78 && scores[weakest] < 55 && totalScore < 85) {
+          archetypeKey = weakest === 'stoploss' ? 'delayer' : (weakest === 'clarity' ? 'overthinker' : 'gambler');
+        }
+
+        return {
+          scores,
+          totalScore,
+          archetypeKey,
+          sortedDims,
+          timestamp: Date.now()
+        };
+      }
+
+      function finishQuiz() {
+        clearTimeout(handleSelectOption._advanceTimer);
+        switchView('analyzing');
+        playTone(660, 0.1, 'triangle', 0.05);
+
+        const result = computeResult();
+        state.lastResult = result;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+          checkSavedRecord();
+        } catch (e) {}
+
+        setTimeout(() => {
+          renderResult(result);
+          switchView('result');
+          playTone(880, 0.15, 'sine', 0.05);
+          if (typeof confetti === 'function' && result.totalScore >= 75) {
+            confetti({
+              particleCount: 50,
+              spread: 60,
+              origin: { y: 0.65 },
+              colors: ['#059669', '#10B981', '#F59E0B', '#38BDF8']
+            });
+          }
+        }, 700);
+      }
+
+      function renderResult(result) {
+        const arch = ARCHETYPES[result.archetypeKey];
+
+        const badgeEl = document.getElementById('result-badge-svg');
+        badgeEl.className = `w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${arch.badgeBg}`;
+        badgeEl.innerHTML = arch.svg;
+
+        document.getElementById('result-archetype-title').textContent = arch.title;
+        document.getElementById('result-archetype-subtitle').textContent = arch.subtitle;
+
+        const scoreEl = document.getElementById('result-total-score');
+        scoreEl.textContent = result.totalScore;
+        scoreEl.className = `text-3xl font-extrabold tabular-nums ${arch.scoreColor}`;
+
+        document.getElementById('result-diagnosis-text').textContent = arch.diagnosis;
+        document.getElementById('result-highlight-box').textContent = arch.highlight;
+
+        const dimListEl = document.getElementById('result-dimensions-list');
+        dimListEl.innerHTML = '';
+        Object.keys(DIMENSIONS).forEach(dimKey => {
+          const meta = DIMENSIONS[dimKey];
+          const val = result.scores[dimKey];
+          const row = document.createElement('div');
+          row.className = 'p-2.5 rounded-xl bg-[#FAF8F4] border border-[#EAE5DC]';
+          row.innerHTML = `
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">${meta.short}</span>
+              <span class="font-bold tabular-nums" style="color: ${meta.color}">${val}</span>
+            </div>
+            <div class="w-full h-1.5 bg-[#E8E2D6] rounded-full overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${val}%; background-color: ${meta.color}"></div>
+            </div>
+          `;
+          dimListEl.appendChild(row);
+        });
+
+        renderRadarChart(result.scores, arch.hexColor);
+
+        const weakestThree = result.sortedDims.slice(0, 3);
+        document.getElementById('result-weakest-tag').textContent = `最需补齐：${DIMENSIONS[weakestThree[0]].short}`;
+
+        const adviceListEl = document.getElementById('result-advice-list');
+        adviceListEl.innerHTML = '';
+        weakestThree.forEach((dimKey, idx) => {
+          const adv = ADVICE_BANK[dimKey];
+          const item = document.createElement('div');
+          item.className = 'p-3 rounded-2xl bg-[#FAF8F4] border border-[#EAE5DC] flex items-start gap-3';
+          item.innerHTML = `
+            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <h3 class="font-bold text-slate-900 text-xs sm:text-sm">${adv.title}</h3>
+              </div>
+              <p class="text-xs text-slate-600 leading-snug">${adv.detail}</p>
+            </div>
+          `;
+          adviceListEl.appendChild(item);
+        });
+      }
+
+      function renderRadarChart(scores, hexColor) {
+        const canvas = document.getElementById('luck-radar-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        if (radarChart) {
+          radarChart.destroy();
+          radarChart = null;
+        }
+
+        radarChart = new Chart(canvas.getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels: ['路径容错', '止损果断', '风险对等', '清醒转化'],
+            datasets: [{
+              label: '好运结构',
+              data: [scores.margin, scores.stoploss, scores.symmetry, scores.clarity],
+              backgroundColor: 'rgba(16, 185, 129, 0.16)',
+              borderColor: hexColor || '#059669',
+              borderWidth: 2.5,
+              pointBackgroundColor: hexColor || '#059669',
+              pointBorderColor: '#FFFFFF',
+              pointBorderWidth: 2,
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { stepSize: 25, display: false },
+                grid: { color: '#E5E0D5' },
+                angleLines: { color: '#E5E0D5' },
+                pointLabels: { color: '#334155', font: { size: 12, weight: '600' } }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // ==========================================
+      // 5. Generate PNG Diagnosis Card (Offscreen Canvas)
+      // ==========================================
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const chars = text.split('');
+        let line = '';
+        let curY = y;
+        for (let i = 0; i < chars.length; i++) {
+          const testLine = line + chars[i];
+          if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+            ctx.fillText(line, x, curY);
+            line = chars[i];
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) {
+          ctx.fillText(line, x, curY);
+          curY += lineHeight;
+        }
+        return curY;
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function generateDiagnosisCardImage(result) {
+        const arch = ARCHETYPES[result.archetypeKey];
+        const W = 750;
+        const H = 1120;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fillRect(0, 0, W, H);
+
+        // Main White Card
+        drawRoundRect(ctx, 32, 32, W - 64, H - 64, 32);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#EAE5DC';
+        ctx.stroke();
+
+        // Top Tag Pill
+        drawRoundRect(ctx, 64, 68, 250, 36, 18);
+        ctx.fillStyle = '#ECFDF5';
+        ctx.fill();
+        ctx.fillStyle = '#065F46';
+        ctx.font = '600 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('你是个能获得好运的人吗？', 82, 92);
+
+        // Archetype Title & Score
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 38px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(arch.title, 64, 154);
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(arch.subtitle, 64, 190);
+
+        // Score Box (top right)
+        drawRoundRect(ctx, 540, 70, 146, 118, 22);
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fill();
+        ctx.strokeStyle = '#EAE5DC';
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('综合结构分', 613, 102);
+
+        ctx.fillStyle = arch.hexColor;
+        ctx.font = '800 50px Inter, sans-serif';
+        ctx.fillText(String(result.totalScore), 613, 160);
+        ctx.textAlign = 'left';
+
+        // Divider
+        ctx.strokeStyle = '#EAE5DC';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(64, 220);
+        ctx.lineTo(W - 64, 220);
+        ctx.stroke();
+
+        // Draw 4-Axis Radar on Canvas (Left) + 4 Bars (Right)
+        const cx = 225, cy = 365, R = 100;
+        const axes = [
+          { key: 'margin', label: '路径容错', angle: -Math.PI / 2 },
+          { key: 'stoploss', label: '止损果断', angle: 0 },
+          { key: 'symmetry', label: '风险对等', angle: Math.PI / 2 },
+          { key: 'clarity', label: '清醒转化', angle: Math.PI }
+        ];
+
+        // Grid rings
+        [0.25, 0.5, 0.75, 1].forEach(ratio => {
+          ctx.beginPath();
+          axes.forEach((ax, idx) => {
+            const px = cx + Math.cos(ax.angle) * R * ratio;
+            const py = cy + Math.sin(ax.angle) * R * ratio;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.closePath();
+          ctx.strokeStyle = '#E5E0D5';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+
+        // Axis lines & labels
+        ctx.font = '600 17px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#334155';
+        axes.forEach(ax => {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ax.angle) * R, cy + Math.sin(ax.angle) * R);
+          ctx.strokeStyle = '#E5E0D5';
+          ctx.stroke();
+
+          const lx = cx + Math.cos(ax.angle) * (R + 28);
+          const ly = cy + Math.sin(ax.angle) * (R + 24) + 6;
+          ctx.textAlign = 'center';
+          ctx.fillText(ax.label, lx, ly);
+        });
+        ctx.textAlign = 'left';
+
+        // Data polygon
+        ctx.beginPath();
+        axes.forEach((ax, idx) => {
+          const val = (result.scores[ax.key] || 0) / 100;
+          const px = cx + Math.cos(ax.angle) * R * val;
+          const py = cy + Math.sin(ax.angle) * R * val;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = arch.hexColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Right side: 4 Bars
+        let barY = 266;
+        axes.forEach(ax => {
+          const meta = DIMENSIONS[ax.key];
+          const val = result.scores[ax.key];
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.fillText(meta.name, 415, barY);
+
+          ctx.fillStyle = meta.color;
+          ctx.font = '700 18px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${val} 分`, 682, barY);
+          ctx.textAlign = 'left';
+
+          drawRoundRect(ctx, 415, barY + 10, 267, 10, 5);
+          ctx.fillStyle = '#F1EDE4';
+          ctx.fill();
+
+          if (val > 0) {
+            drawRoundRect(ctx, 415, barY + 10, Math.max(10, (267 * val) / 100), 10, 5);
+            ctx.fillStyle = meta.color;
+            ctx.fill();
+          }
+          barY += 56;
+        });
+
+        // Diagnosis Box
+        drawRoundRect(ctx, 64, 512, W - 128, 172, 20);
+        ctx.fillStyle = '#FAF8F4';
+        ctx.fill();
+        ctx.strokeStyle = '#EAE5DC';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#059669';
+        ctx.font = '700 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('一针见血的诊断', 88, 548);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '400 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+        wrapCanvasText(ctx, arch.diagnosis, 88, 584, W - 176, 30);
+
+        // 3 Prescriptions
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText('给你的 3 条“换位置”建议', 64, 728);
+
+        const weakestThree = result.sortedDims.slice(0, 3);
+        let advY = 752;
+        weakestThree.forEach((dimKey, idx) => {
+          const adv = ADVICE_BANK[dimKey];
+          drawRoundRect(ctx, 64, advY, W - 128, 88, 16);
+          ctx.fillStyle = '#FAF8F4';
+          ctx.fill();
+
+          drawRoundRect(ctx, 82, advY + 18, 32, 32, 8);
+          ctx.fillStyle = '#059669';
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 18px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(idx + 1), 98, advY + 40);
+          ctx.textAlign = 'left';
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '700 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.fillText(adv.title, 128, advY + 38);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '400 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.fillText(adv.detail, 128, advY + 66);
+
+          advY += 100;
+        });
+
+        // Footer
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '500 16px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('拆解自《为什么你总觉得自己运气不好？》 · 提高容错率，好运自会来', W / 2, H - 52);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      function checkSavedRecord() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved && saved.archetypeKey && ARCHETYPES[saved.archetypeKey]) {
+            state.lastResult = saved;
+            const banner = document.getElementById('last-record-banner');
+            document.getElementById('last-record-text').textContent =
+              `上次：${ARCHETYPES[saved.archetypeKey].title}（${saved.totalScore} 分）`;
+            banner.classList.remove('hidden');
+          }
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // 6. Event Bindings
+      // ==========================================
+      document.getElementById('nav-home-btn').addEventListener('click', () => {
+        clearTimeout(handleSelectOption._advanceTimer);
+        switchView('intro');
+      });
+
+      document.getElementById('start-quiz-btn').addEventListener('click', () => {
+        state.currentIdx = 0;
+        state.answers = new Array(QUESTIONS.length).fill(null);
+        playTone(580);
+        renderQuestion();
+        switchView('quiz');
+      });
+
+      document.getElementById('view-last-result-btn').addEventListener('click', () => {
+        if (state.lastResult) {
+          renderResult(state.lastResult);
+          switchView('result');
+        }
+      });
+
+      document.getElementById('quiz-prev-btn').addEventListener('click', () => {
+        clearTimeout(handleSelectOption._advanceTimer);
+        if (state.currentIdx > 0) {
+          state.currentIdx--;
+          renderQuestion();
+        }
+      });
+
+      document.getElementById('quiz-next-btn').addEventListener('click', () => {
+        clearTimeout(handleSelectOption._advanceTimer);
+        if (state.answers[state.currentIdx] === null) return;
+        if (state.currentIdx < QUESTIONS.length - 1) {
+          state.currentIdx++;
+          renderQuestion();
+        } else {
+          finishQuiz();
+        }
+      });
+
+      document.getElementById('restart-quiz-btn').addEventListener('click', () => {
+        state.currentIdx = 0;
+        state.answers = new Array(QUESTIONS.length).fill(null);
+        renderQuestion();
+        switchView('quiz');
+      });
+
+      // Save Diagnosis Card Button
+      const cardModal = document.getElementById('card-modal');
+      document.getElementById('save-card-btn').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        const dataUrl = generateDiagnosisCardImage(state.lastResult);
+        document.getElementById('generated-card-img').src = dataUrl;
+        document.getElementById('download-card-link').href = dataUrl;
+        cardModal.classList.remove('hidden');
+        cardModal.classList.add('flex');
+        playTone(760, 0.09);
+      });
+
+      document.getElementById('card-modal-close').addEventListener('click', () => {
+        cardModal.classList.add('hidden');
+        cardModal.classList.remove('flex');
+      });
+
+      cardModal.addEventListener('click', (e) => {
+        if (e.target === cardModal) {
+          cardModal.classList.add('hidden');
+          cardModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('copy-result-btn').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        const r = state.lastResult;
+        const arch = ARCHETYPES[r.archetypeKey];
+        const summary = [
+          `【你是个能获得好运的人吗？结构测评】`,
+          `诊断类型：${arch.title}（${r.totalScore}/100 分）`,
+          `四维：容错 ${r.scores.margin}｜止损 ${r.scores.stoploss}｜对等 ${r.scores.symmetry}｜清醒 ${r.scores.clarity}`,
+          `优先调整：${DIMENSIONS[r.sortedDims[0]].name}`
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(() => {
+            showToast('已复制文字摘要');
+          }).catch(() => fallbackCopy(summary));
+        } else {
+          fallbackCopy(summary);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已复制文字摘要');
+        } catch (e) {
+          showToast('请使用“保存诊断卡”存图');
+        }
+        document.body.removeChild(ta);
+      }
+
+      const theoryModal = document.getElementById('theory-modal');
+      document.getElementById('theory-open-btn').addEventListener('click', () => {
+        theoryModal.classList.remove('hidden');
+        theoryModal.classList.add('flex');
+      });
+      document.getElementById('theory-close-btn').addEventListener('click', () => {
+        theoryModal.classList.add('hidden');
+        theoryModal.classList.remove('flex');
+      });
+      theoryModal.addEventListener('click', (e) => {
+        if (e.target === theoryModal) {
+          theoryModal.classList.add('hidden');
+          theoryModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-icon-on').classList.toggle('hidden', !state.soundEnabled);
+        document.getElementById('sound-icon-off').classList.toggle('hidden', state.soundEnabled);
+        showToast(state.soundEnabled ? '已开启音效' : '已静音');
+      });
+
+      checkSavedRecord();
+    })();
+  </script>
+</body>
+</html>

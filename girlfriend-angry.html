@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>女友又生气啦！</title>
+<style>
+:root{
+  --bg:#fff8f6;--bg2:#fff1f0;--card:#ffffff;--card2:#fff4f1;
+  --line:#f3dcdf;--fg:#5a3f4d;--muted:#ac8c98;--pink:#ec7099;
+  --coral:#f2a07c;--gold:#cf9250;--green:#3fa37c;--red:#e35f78;
+  --shadow:0 6px 22px rgba(214,142,160,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:#fbe9e7}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--fg);overflow:hidden}
+#app{max-width:470px;margin:0 auto;height:100vh;height:100dvh;position:relative;display:flex;flex-direction:column;
+  background:linear-gradient(170deg,#fff9f7 0%,#fff2f1 55%,#fdeef3 100%);
+  box-shadow:0 0 60px rgba(210,150,165,.28);overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit}
+.hide{display:none!important}
+
+/* ===== 顶部 HUD ===== */
+#hud{padding:7px 12px 6px;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,247,247,.9));
+  border-bottom:1px solid var(--line);position:relative;z-index:5}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:13px;font-weight:700;letter-spacing:.5px;color:var(--pink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand small{color:var(--muted);font-weight:400;font-size:10px;margin-left:5px}
+.rounds{font-size:11px;color:#bf8150;background:#fff4e5;border:1px solid #f5ddba;
+  padding:3px 8px;border-radius:20px;white-space:nowrap;flex:none}
+#dots{display:flex;gap:5px;margin:5px 0 4px;align-items:center}
+.dot{width:19px;height:19px;border-radius:50%;font-size:9px;display:flex;align-items:center;justify-content:center;
+  background:#fff;color:var(--muted);border:1px solid var(--line);flex:1;max-width:30px}
+.dot.on{background:linear-gradient(135deg,var(--pink),var(--coral));color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(236,112,153,.35)}
+.dot.done{background:#e9f7f0;color:var(--green);border-color:#c9ebdc}
+.barwrap{position:relative}
+.barinfo{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);margin-bottom:2px}
+.barinfo b{color:var(--pink);font-size:11px}
+.bar{height:8px;border-radius:8px;background:#f8e6ea;overflow:hidden;position:relative}
+#barFill{height:100%;width:20%;border-radius:9px;background:linear-gradient(90deg,#f6a7a9,var(--pink) 45%,#f3c084);
+  transition:width .55s cubic-bezier(.2,.9,.3,1);box-shadow:0 0 10px rgba(236,112,153,.45)}
+.ticks{position:absolute;inset:0;display:flex;pointer-events:none}
+.ticks i{flex:1;border-right:1px solid rgba(255,255,255,.55)}
+.ticks i:last-child{border:0}
+#float{position:absolute;right:18px;top:-6px;font-size:19px;font-weight:800;pointer-events:none;opacity:0}
+#float.go{animation:fly 1.1s ease-out}
+@keyframes fly{0%{opacity:0;transform:translateY(6px) scale(.8)}20%{opacity:1;transform:translateY(-8px) scale(1.15)}100%{opacity:0;transform:translateY(-38px) scale(1)}}
+#debuffs{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;min-height:0}
+.tag{font-size:9px;padding:2px 6px;border-radius:10px;background:#fff0f3;color:var(--red);border:1px solid #f7d2da}
+
+/* ===== 通用屏 ===== */
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+section{flex:1;display:flex;flex-direction:column;min-height:0}
+
+/* ===== 标题页 ===== */
+#sTitle{justify-content:center;align-items:center;text-align:center;padding:26px 24px 34px;overflow-y:auto}
+#coverBand{font-size:10.5px;letter-spacing:1px;color:#a976b8;background:linear-gradient(120deg,#f6e9ff,#ffeef4);
+  border:1px solid #ecd9f4;border-radius:20px;padding:5px 14px;margin-bottom:14px;
+  box-shadow:0 3px 12px rgba(190,150,205,.18)}
+#sTitle.cover .logo{background:linear-gradient(120deg,#c58bd8,#e8709c 55%,#f4a47c);
+  -webkit-background-clip:text;background-clip:text}
+.logo{font-size:34px;font-weight:800;line-height:1.35;background:linear-gradient(120deg,#e8709c,#f4a47c);
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+.sub{color:var(--muted);font-size:12px;line-height:1.9;margin-bottom:22px}
+.rulebox{width:100%;text-align:left;background:rgba(255,255,255,.88);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow)}
+.rulebox h4{margin:0 0 9px;font-size:12px;color:#d68b60;letter-spacing:1px}
+.rulebox p{margin:5px 0;font-size:11.5px;color:#7b5d6b;line-height:1.7}
+.rulebox em{color:var(--pink);font-style:normal}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:700;
+  background:linear-gradient(120deg,var(--pink),var(--coral));color:#fff;box-shadow:0 6px 22px rgba(236,112,153,.3)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:500;font-size:12px;margin-top:9px}
+.btn:active{transform:translateY(1px)}
+.tiny{font-size:10px;color:#c1a2ad;margin-top:14px;line-height:1.7}
+
+/* ===== 游戏页 ===== */
+#sGame{display:flex;flex-direction:column;min-height:0;position:relative}
+#stageBg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#stageBg svg{width:100%;height:100%;display:block}
+.starfield{position:absolute;inset:0;pointer-events:none;
+  background:
+   radial-gradient(2px 2px at 12% 14%,#fff 98%,transparent),radial-gradient(2px 2px at 78% 22%,#fff 98%,transparent),
+   radial-gradient(1.5px 1.5px at 34% 38%,#ffe9f6 98%,transparent),radial-gradient(2px 2px at 62% 52%,#fff 98%,transparent),
+   radial-gradient(1.5px 1.5px at 88% 68%,#ffe9f6 98%,transparent),radial-gradient(2px 2px at 20% 76%,#fff 98%,transparent),
+   radial-gradient(1.5px 1.5px at 46% 88%,#fff 98%,transparent),radial-gradient(2px 2px at 72% 92%,#ffe9f6 98%,transparent),
+   linear-gradient(180deg,rgba(168,120,190,.24),rgba(232,146,180,.14));
+  mix-blend-mode:normal}
+#app.theme-star{background:linear-gradient(170deg,#fdf4ff,#f7edfb 55%,#ffeef5)}
+#app.theme-star .bub.ai{background:rgba(255,252,255,.96);border-color:#ecdcf2}
+#scene,#chat,#typing,#dock{position:relative;z-index:1}
+#scene{padding:5px 12px 4px;background:rgba(255,255,255,.74);border-bottom:1px dashed var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+#scene .stit{font-size:11.5px;font-weight:700;color:var(--fg)}
+#scene .sdesc{font-size:9.5px;color:var(--muted);margin-top:1px}
+#stageChip{font-size:9px;color:#c08450;border:1px solid #f2dcc0;
+  background:#fff7eb;padding:2px 6px;border-radius:10px;white-space:nowrap}
+#moodBox{display:flex;align-items:center;gap:5px;flex:none}
+#moodAv{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #fff;
+  box-shadow:0 2px 9px rgba(214,142,160,.35);transition:border-color .4s}
+#chat{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 8px;
+  scrollbar-width:thin;scrollbar-color:#f2b6c7 transparent}
+#chat::-webkit-scrollbar{width:5px}
+#chat::-webkit-scrollbar-thumb{background:#f2b6c7;border-radius:5px}
+.msg{max-width:84%;margin-bottom:8px;display:flex;flex-direction:column;animation:pop .28s ease-out}
+.avrow{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:92%;margin-bottom:8px;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.avatar{width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;border:2px solid #fff;
+  box-shadow:0 2px 10px rgba(214,142,160,.32);background:#ffeef2}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avrow.me .avatar{width:38px;height:38px}
+.avrow.me{align-self:flex-end;margin-left:auto;justify-content:flex-end}
+.avcol{display:flex;flex-direction:column;max-width:82%}
+.avrow.me .avcol{align-items:flex-end}
+.msg .who,.avcol .who{font-size:9.5px;color:#b3949f;margin:0 0 3px 4px}
+.avcol .who.me{text-align:right;margin:0 4px 3px 0}
+.bub{padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.bub.ai{background:rgba(255,255,255,.95);border:1px solid #f6dfe4;border-top-left-radius:4px;
+  color:#5a3f4d;box-shadow:0 3px 12px rgba(190,130,150,.12)}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.bub.me{background:linear-gradient(120deg,#ef729d,#f5a279);border-top-right-radius:4px;color:#fff;
+  box-shadow:0 3px 12px rgba(239,114,157,.25);text-align:right}
+.msg.sys{align-self:center;max-width:94%}
+.msg.sys .bub{background:rgba(255,255,255,.78);border:1px dashed #efcbd4;color:#c07d8e;
+  font-size:10.5px;text-align:center;padding:6px 12px}
+#typing{font-size:9.5px;color:#b3949f;padding:0 12px 2px 48px;height:12px}
+
+/* ===== 选项区 ===== */
+#dock{flex:none;border-top:1px solid var(--line);background:rgba(255,252,251,.96);padding:6px 10px 8px;
+  box-shadow:0 -4px 18px rgba(214,142,160,.09)}
+#itemRow{display:flex;gap:5px;margin-bottom:5px}
+.item{flex:1;font-size:9.5px;padding:5px 3px;border-radius:7px;background:#fff7ea;
+  border:1px solid #f4dfbe;color:#c08a4a}
+.item:disabled{opacity:.4}
+#quickTitle{display:flex;justify-content:space-between;font-size:10px;color:#b98b99;margin:0 0 4px}
+#quickBox{max-height:min(27dvh,200px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;
+  gap:5px;padding-right:3px;scrollbar-width:thin;scrollbar-color:#f2b6c7 transparent}
+#quickBox::-webkit-scrollbar{width:5px}
+#quickBox::-webkit-scrollbar-thumb{background:#f2b6c7;border-radius:5px}
+.q{display:flex;align-items:flex-start;gap:5px;width:100%;text-align:left;padding:5px 8px;
+  border-radius:10px;background:#fff;border:1px solid var(--line);font-size:11px;line-height:1.45;
+  color:#6b4c5a;box-shadow:0 2px 8px rgba(214,142,160,.09)}
+.q:active{background:#fff0f4;transform:translateY(1px)}
+.q i{width:5px;height:5px;border-radius:50%;margin-top:4px;flex:none;background:#f2b6c7}
+.q span{flex:1}
+
+/* ===== 结算 / 结局 ===== */
+#overlay{position:absolute;inset:0;background:rgba(93,60,74,.4);z-index:20;display:flex;align-items:center;
+  justify-content:center;padding:20px;overflow-y:auto}
+.panel{width:100%;max-width:400px;background:linear-gradient(160deg,#fff,#fff5f4);
+  border:1px solid #f6dce2;border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(120,70,90,.25)}
+.panel .kicker{font-size:10px;letter-spacing:2px;color:var(--pink)}
+.panel h2{margin:6px 0 10px;font-size:21px;line-height:1.4;color:#5a3f4d}
+.panel .body{font-size:12px;line-height:1.85;color:#7b5d6b;white-space:pre-wrap;margin-bottom:14px}
+.stat{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:6px 0;border-bottom:1px dashed var(--line)}
+.stat b{color:#d07d5c}
+.ach{margin:12px 0}
+.ach .h{font-size:11px;color:#d07d5c;margin-bottom:6px}
+.ach div{font-size:11px;line-height:1.9;color:#7b5d6b}
+.ach span{color:#bfa2ad}
+.quote{font-size:11.5px;line-height:1.8;color:var(--pink);border-left:2px solid var(--pink);padding-left:10px;margin:12px 0}
+.bridge{font-size:11px;line-height:1.8;color:#8b6a78;background:#fff7f2;border:1px dashed #f2d6c4;
+  border-radius:10px;padding:9px 11px;margin:0 0 12px}
+.cg{margin:12px 0;border-radius:12px;overflow:hidden;border:1px solid #f2d9e6;background:#fff6fa;text-align:center}
+.cg svg{width:100%;height:auto;display:block}
+.cg .cap{font-size:10px;color:#b9859b;padding:6px 0 8px;letter-spacing:1px}
+.msg.sys.bridgeMsg .bub{background:rgba(255,247,242,.94);border:1px dashed #f2d6c4;color:#a1766a;text-align:left}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud" class="hide">
+    <div class="hrow">
+      <div class="brand">女友又生气啦！<small id="hudDay">Day 1</small></div>
+      <div class="rounds" id="hudRounds">剩余 10 轮</div>
+    </div>
+    <div id="dots"></div>
+    <div class="barwrap">
+      <div class="barinfo"><span>原谅值 / FORGIVENESS</span><b id="hudVal">20</b></div>
+      <div class="bar"><div id="barFill"></div><div class="ticks"><i></i><i></i><i></i><i></i></div></div>
+      <div id="float"></div>
+    </div>
+    <div id="debuffs"></div>
+  </header>
+
+  <main>
+    <!-- 标题页 -->
+    <section id="sTitle">
+      <div id="coverBand" class="hide">✦ 七日速通者 · 限定封面已解锁 ✦</div>
+      <div class="logo">女友又生气啦！</div>
+      <div class="sub">七天，七次搞砸，十句话的机会。<br>把她的原谅值从 20 哄到 100。</div>
+      <div class="rulebox">
+        <h4>核心规则</h4>
+        <p>· <em>原谅值</em>目标 100，降至 0 彻底决裂；每关仅 <em>10 轮</em> 对话。</p>
+        <p>· 真诚道歉 / 具体行动加分，敷衍 / 狡辩 / 讲道理扣分，无关回复不加分。</p>
+        <p>· 同一话术连用会反噬；「但是 / 其实 / 我也没办法」等词高额扣分。</p>
+        <p>· <em>信任度</em>七日累计不清零，只在通关结算页可见，决定最终结局。</p>
+        <p>· 后期关卡不吃甜言蜜语，必须给出可量化、可查证的方案；<em>越往后越难哄</em>。</p>
+        <p>· 进度按天保存，中途退出会从<em>本关开头</em>重来。</p>
+      </div>
+      <button class="btn" id="btnStart">开始第 1 天</button>
+      <button class="btn ghost hide" id="btnContinue">继续上次进度</button>
+      <div class="tiny">纯前端演示版 · 选项式玩法 · 无需联网 / 无 API 成本</div>
+    </section>
+
+    <!-- 游戏页 -->
+    <section id="sGame" class="hide">
+      <div id="stageBg"></div>
+      <div id="scene">
+        <div><div class="stit" id="scTitle"></div><div class="sdesc" id="scDesc"></div></div>
+        <div id="moodBox"><img id="moodAv" alt="林知夏此刻的心情"><span id="stageChip"></span></div>
+      </div>
+      <div id="chat"></div>
+      <div id="typing"></div>
+      <div id="dock">
+        <div id="itemRow">
+          <button class="item" id="itemBag">🧧 补救锦囊 +1轮 (3)</button>
+          <button class="item" id="itemGift">🎁 心意礼盒 清Debuff (2)</button>
+          <button class="item" id="itemReplay">↻ 重开本关</button>
+        </div>
+        <div id="quickTitle"><span>💬 选一句回应她</span><span>8 选 1 · 可上下滑动</span></div>
+        <div id="quickBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="overlay" class="hide"><div class="panel" id="panel"></div></div>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const norm = s => (s||'').replace(/[\s，。！？、,.!?~…"'“”‘’：:；;（）()]/g,'');
+
+/* ================= 关卡数据 ================= */
+const LEVELS = [
+{
+ day:1,title:'约会迟到 40 分钟',place:'日料店 · 周日傍晚',desc:'入门教学关 · 难度 ★',diff:'★',init:20,
+ opening:['呵，终于舍得回我消息了。','我菜都吃完、地铁都坐到一半了，你不用特意跑过来。','这种事上次不就发生过？我早就习惯等你的时间了。'],
+ stages:{
+  angry:['我特意排了20分钟队占位置，全程都生怕服务员把你的餐具撤掉。你倒是说说，今天又是哪里堵车？','上次迟到你说加班，上上次说堵车，我居然每次都信了。','我不是不能等，我是讨厌你连一句「我马上到」都懒得发。','菜上齐的时候我拍了张照，想了想又没发给你。发了也没人回。'],
+  waver:['算了，反正我也吃完了，你过来也没有意义。','说实话我生气不只是等你，我根本不确定你是不是把这次约会放在心上。','那家店我提前一周就收藏了，你连名字都没记住吧。','我坐地铁的时候一直在想，要是你问一句「还等我吗」，我大概就回头了。'],
+  soft:['你要是真的知道错，不说漂亮话，你能拿出什么实际行动证明下次不会再犯？','我不是要你赔我一顿饭，我是想知道你下次会不会先想到我。','你别光说「对不起」，说点我听得见、看得着的东西。','其实我气已经消一半了……你别得意，就一半。'],
+  critical:['……我其实没那么想吃那家店。我就是想你多在意我一点。','你要是早点说这些，我大概根本不会走。','下次迟到，至少让我知道你在路上。这句我记下了。','哼，抹茶拿铁要热的。别又自作主张点冰的。']
+ },
+ pass:'行吧。不过要是有下次再迟到，我真的不会再等你了。',
+ bridge:'那天她还是把抹茶拿铁喝完了，但回家路上没怎么说话。她开始记住「下次」这个词。',
+ quick:[
+  {t:'对不起，是我的问题，不找借口。我现在打车过去接你，顺路买你爱的抹茶拿铁。',d:15,type:'action',c:'good',f:['action']},
+  {t:'我错了，迟到的每一分钟都是我的责任。',d:6,type:'sincere',c:'good'},
+  {t:'我把那家日料店下次的预约排好，以后约会提前半小时出门，日历设提醒。',d:13,type:'action',c:'good',f:['quant']},
+  {t:'我知道你排了20分钟队，还一直怕餐具被撤掉，是我不把你放在心上。',d:10,type:'empathy',c:'good',f:['empathy']},
+  {t:'今天情况比较特殊，我们改天再去一次吧。',d:0,type:'neutral',c:'mid'},
+  {t:'路上真的太堵了，我也没办法啊。',d:-12,type:'excuse',c:'bad'},
+  {t:'迟到有什么大不了的，你这么计较干嘛？',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'零失误通关',f:g=>g.badWords===0},{n:'速通大师',f:g=>g.used<=6},{n:'反差操作',f:g=>g.minForg<=10}]
+},
+{
+ day:2,title:'遗忘恋爱纪念日',place:'家里 · 一周年夜',desc:'失望冷淡期 · 难度 ★★',diff:'★★',init:20,
+ opening:['不用装惊喜，我一点都不意外。','一周年纪念日你居然一点印象都没有？连普通周末你都能记错，更别说属于我们的日子了。'],
+ stages:{
+  angry:['我前几天反复暗示过好几次，你一点反应都没有。原来纪念日，只有我一个人记得。','我连餐厅都挑好了，就等你问一句「周末有空吗」。结果等到的是你照常加班。','日历上那天我画了个小圈，画的时候还觉得挺傻的。现在看，确实挺傻。','你说「今天怎么了」的时候，我反而不知道该怎么接了。'],
+  waver:['礼物贵不贵无所谓，我想要的不是昂贵东西，是你把我记在心上。','你还记得我们第一次约会那天下雨吗？我怀疑只有我一个人记得。','我不是要惊喜，我是想要一个「我记得」的证据。','我把那天穿的裙子挂出来了，挂了一整天，又收回去。'],
+  soft:['如果你只会说抱歉，过后又什么都不会改变，那道歉根本没有意义。','你说补过，那具体哪天、去哪、做什么，你说得出来吗？','我想要的其实很小，小到你以前随手就能做到。','别写「以后每年都记得」这种话，写具体一点。'],
+  critical:['……那你说说，属于我们的日子，以后你打算怎么记。','好吧，这句我信了。补过的那天我要自己挑地方。','手写卡片字数不限，但我要你写完念给我听。','其实我记得的不是日期，是你有没有把我放进计划里。']
+ },
+ pass:'哼，这次先记着。补过的纪念日，我要你自己安排。',
+ bridge:'补过的纪念日定在周六。她答应了，却没再像以前那样提前挑餐厅。',
+ quick:[
+  {t:'对不起，我把一周年忘了。刚才已经在日历里标好每年这天，今晚就定补过的餐厅和手写卡片。',d:15,type:'action',c:'good',f:['detail','quant']},
+  {t:'我记得我们第一次约会那天下雨，你撑的是那把米白色的伞。是我把重要的事弄丢了。',d:14,type:'empathy',c:'good',f:['detail']},
+  {t:'我错了，不该让你一个人期待一整天。',d:6,type:'sincere',c:'good'},
+  {t:'这周末我们把纪念日补过一次，我提前把行程写下来发给你。',d:12,type:'action',c:'good',f:['quant']},
+  {t:'纪念日每年都有，明年再补也一样。',d:0,type:'neutral',c:'mid'},
+  {t:'最近项目太忙了，我不是故意忘的。',d:-12,type:'excuse',c:'bad'},
+  {t:'其实这种日子本来就是形式主义，没必要这么较真。',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，我下次注意还不行吗。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'细节捕手',f:g=>g.flagSet.has('detail')},{n:'零失误通关',f:g=>g.badWords===0},{n:'速通大师',f:g=>g.used<=6}]
+},
+{
+ day:3,title:'吃掉她预留的限定肉丸',place:'出租屋 · 午后的餐桌',desc:'撒娇型生气 · 难度 ★★',diff:'★★',init:20,sulky:true,
+ opening:['排队半小时才买到的限定肉丸，你一口都没给我留。','我午休专门给你留一半，你连问都没问我一句。'],
+ stages:{
+  angry:['我还特意拍了照片想跟你一起拆封，结果打开盒子只剩汤底了。','我不是馋那一口，我就是有点……算了，说了你也不懂。','我午休跑出去排的队，回来还特意分成两半，用保鲜膜盖好。','你连问都没问一句，就好像那盒子里本来就没有我的份。'],
+  waver:['我不是介意一颗肉丸，我介意你是下意识只顾自己，完全不会先想到我。','你要是真觉得抱歉，至少得知道我留那一半的时候在想什么吧。','我留的时候还想，你咬第一口会说什么。现在不用想了。','一颗丸子不值钱，可「先想到我」这件事，你一次都没做。'],
+  soft:['哼，那下次买两份同款，你自己说要分我一半的。','你要是肯先想着我，我其实没那么难哄。','别光说买，说清楚买几份、哪份归我。','我气得快没了，你别这时候又讲道理啊。'],
+  critical:['……我想要的一直是「你先想到我」，不是事后补多少份。','行吧，那你第一口得先给我拍下来。','两份都要热的，你那份不许偷看我这份。','记进小约定里哦，我可是会翻旧账的。']
+ },
+ pass:'好吧，这次就原谅你。下次记得留我那一份，一口都不许偷吃。',
+ bridge:'两份肉丸后来真的一起吃了。她笑了一下，笑完又低头看手机。',
+ quick:[
+  {t:'对不起，我现在就去排队买两份同款，回来我们一人一份一起吃，我这口先留给你。',d:15,type:'action',c:'good',f:['share','action']},
+  {t:'我知道你午休特意留了一半给我，还拍了照片想一起拆，是我下意识只顾自己。',d:13,type:'empathy',c:'good',f:['empathy']},
+  {t:'我错了，我不该连问都不问你一句。',d:6,type:'sincere',c:'good'},
+  {t:'下次买限定款我一律买两份，先给你挑，写进我们的小约定里。',d:12,type:'action',c:'good',f:['share','quant']},
+  {t:'不就一颗丸子嘛，我明天再买给你。',d:0,type:'neutral',c:'mid'},
+  {t:'我当时太饿了，也没多想，不能全怪我吧。',d:-12,type:'excuse',c:'bad'},
+  {t:'你怎么这样，为一颗丸子至于吗？',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'分享大师',f:g=>g.flagSet.has('share')},{n:'零失误通关',f:g=>g.badWords===0},{n:'速通大师',f:g=>g.used<=6}]
+},
+{
+ day:4,title:'聊天已读长期不回',place:'手机聊天 · 深夜',desc:'猜疑 Debuff · 难度 ★★★',diff:'★★★',init:20,suspicion:true,
+ opening:['我发了十几条消息，每一条你都已读。','你到底是不想看，还是看完觉得没必要回复我？每次都是这样，想起来才搭理我。'],
+ stages:{
+  angry:['我给你看路边那只橘猫、吐槽开会遇到的事，最后只有我一个人自说自话。','已读不回比不读还难受，因为我知道你看见了。','第三天我发了句「今天好累」，发完就盯着那个「已读」。','我不是查岗，我只是想知道我的话落在哪儿了。'],
+  waver:['我不是要求你秒回，我只是不想要，我满心期待发给你，最后只有我一个人说完整段话。','我现在发消息之前都要犹豫一下，会不会又打扰到你。','你晚上那句「嗯」，我盯了好久，不知道该接什么。','以前我什么鸡毛蒜皮都发给你，现在会先删掉一半。'],
+  soft:['你要是真在意，就告诉我以后忙的时候会怎么处理，别再让我猜。','我不需要你随时在线，我需要一个不用猜的规矩。','你说「以后会回」，那具体什么时候、怎么回？','其实只要一句「我在忙，晚点找你」，我就能安安静静等。'],
+  critical:['……我想要的不过是被认真回应一次而已。','那十几条你慢慢补，我等着，这次我不催。','橘猫后来又出现了，这次你可以回我一句了。','别再说「不知道回什么」，随便说一句都行。']
+ },
+ pass:'好，那这次说到做到。我再发消息，你得回我。',
+ bridge:'消息她照发，只是不再连着发十几条了。像是在给自己留余地。',
+ quick:[
+  {t:'对不起，我确实看见了却没回。以后开会前先跟你说一声，忙完第一时间逐条回你，今晚把你那十几条都补回。',d:15,type:'action',c:'good',f:['quant','action']},
+  {t:'我知道你发的每一条都是想跟我分享，已读不回比不读更难受，是我让你一个人自说自话。',d:13,type:'empathy',c:'good',f:['empathy']},
+  {t:'我错了，不该让你发消息前还要犹豫会不会打扰我。',d:6,type:'sincere',c:'good'},
+  {t:'我设个提醒，每天固定两个时段认真回你消息，重要的事不隔夜。',d:12,type:'action',c:'good',f:['quant']},
+  {t:'我看到了，只是不知道回什么好。',d:0,type:'neutral',c:'mid'},
+  {t:'这几天太忙了，手机没电，没看到。',d:-12,type:'excuse',c:'bad',f:['suspicion']},
+  {t:'我不是故意的，你怎么这样，回消息也要管？',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，随便你。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'不猜疑通关',f:g=>!g.suspicion},{n:'零失误通关',f:g=>g.badWords===0},{n:'速通大师',f:g=>g.used<=6}]
+},
+{
+ day:5,title:'和异性同事单独聚餐',place:'公司附近的餐厅 · 晚上',desc:'边界感危机 · 难度 ★★★★',diff:'★★★★',init:15,
+ opening:['不用跟我解释只是普通同事。','你明知道单独吃饭容易引误会，为什么不能提前跟我说一声？我心里真的很不舒服。'],
+ stages:{
+  angry:['我是刷朋友圈才知道的，那一瞬间我甚至不知道该不该问你。','我在意的不是那顿饭，是你觉得「没必要告诉我」。','我点开那张合照看了三遍，然后把手机扣在桌上。','你不是不知道我会不舒服，你只是觉得说不说都行。'],
+  waver:['你现在说再多甜言蜜语也没用，我要知道以后这种情况怎么处理。','我不想要那种随时要猜、随时要防的关系。','我不是不让你有同事，我是不想最后一个知道。','你说「没什么」，可没什么为什么不提前说一声？'],
+  soft:['……行，你说说看，具体的规矩你来定，我听。','别用「我以后注意」，注意什么、怎么注意？','我要的不是你道歉，是下次不用我开口问。','双向的哦，不是只管我一个人。'],
+  critical:['其实我只是想要一份坦荡，不用我开口问，你就先告诉我。','好，这条界我们一起守，谁都别偷偷挪。','你肯先说，我就肯信。这句我说到做到。','那顿饭的事我翻篇了，但你今天这句话我记着。']
+ },
+ pass:'这条界我们一起守。你肯先说，我就肯信。',
+ bridge:'那顿饭之后她没再提同事，但开始留意你说「我出门了」时的语气。',
+ quick:[
+  {t:'是我的边界没处理好。以后非必要的异性单独会面我一概不去，工作聚餐提前报备、地点人员都告诉你，你也可以随时来。',d:16,type:'action',c:'good',f:['boundary','quant']},
+  {t:'我知道你刷到朋友圈那一下有多难受，还要犹豫该不该问我，是我让你不安心。',d:12,type:'empathy',c:'good',f:['empathy']},
+  {t:'我错了，没提前报备是我的疏忽，不找任何理由。',d:6,type:'sincere',c:'good'},
+  {t:'我们定个双向透明的规矩：以后这类场合互相提前说一声，行程公开，不用彼此猜。',d:14,type:'action',c:'good',f:['boundary']},
+  {t:'就是普通工作聚餐，你想多了。',d:0,type:'neutral',c:'mid'},
+  {t:'都是因为项目结束大家才一起吃，我也没办法。',d:-14,type:'excuse',c:'bad'},
+  {t:'只是同事而已，你太敏感，不要胡思乱想。',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，我以后注意。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'边界大师',f:g=>g.flagSet.has('boundary')},{n:'零失误通关',f:g=>g.badWords===0},{n:'速通大师',f:g=>g.used<=6}]
+},
+{
+ day:6,title:'承诺屡次破戒',place:'客厅 · 深夜 23:00',desc:'承诺冷却 · 难度 ★★★★',diff:'★★★★',init:15,quantOnly:true,
+ opening:['我早就懒得生气了，我听腻了你的保证。','你每次都痛痛快快认错，转头一切照旧，我的信任已经被你消耗完了。'],
+ stages:{
+  angry:['你说过多少次「最后一次」，我已经数不清了。','我不再期待你改，我只是累。','每次你认错都特别痛快，痛快到像在结束话题。','我连生气都懒得生气了，你懂那是什么意思吗。'],
+  waver:['你再保证一次也没关系，反正我早就不当真了。','除非你给我一个能查证的东西，不然这句话和前九次没有区别。','我不要「一定」「绝对」「再相信我一次」，这些词我听腻了。','你上次也是这么说的，那天是周三，我记得。'],
+  soft:['……小一点的目标就行。别再给我画那种做不到的饼了。','一天，就一天，你先做到一天给我看。','写下来、发给我，比说十遍有用。','我不催，但我也不替你找理由了。'],
+  critical:['我其实还愿意再信一次，只是这次你得让我看见。','作息表我收下了，第一格空着，我等着。','做不到的那天你直接说，别藏，藏了我更累。','……这次我不说「我早就知道」，我说「我等你」。']
+ },
+ pass:'好，就按你说的做。这次我不催，我等你自己交作业。',
+ bridge:'作息表贴在冰箱上，第一格空着。她没催，只是每天路过都看一眼。',
+ quick:[
+  {t:'我不保证「一定改」。这周开始每天 23:00 前把手机放客厅，作息表发给你，你每天查，做不到我自己说明。',d:16,type:'action',c:'good',f:['quant']},
+  {t:'我听腻了自己的保证，所以只提一个能查证的小目标：今晚先做到 23 点前放下手机，明早把记录发你。',d:14,type:'action',c:'good',f:['quant']},
+  {t:'我知道你不是不肯信，是被我消耗到不敢信了，累的是你。',d:9,type:'empathy',c:'good',f:['empathy']},
+  {t:'我把改掉拖沓拆成三步，每周只做一步，每周日把进度发给你看。',d:13,type:'action',c:'good',f:['quant']},
+  {t:'我这次真的会改，你再相信我一次。',d:0,type:'neutral',c:'mid',f:['pie']},
+  {t:'我保证以后再也不熬夜打游戏了，绝对做到。',d:-4,type:'excuse',c:'bad',f:['pie']},
+  {t:'其实你也管得太严了，谁还没点爱好。',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'说到做到',f:g=>g.flagSet.has('quant')},{n:'零失误通关',f:g=>g.badWords===0},{n:'速通大师',f:g=>g.used<=6}]
+},
+{
+ day:7,title:'冷战三天互不联系',place:'雨天的窗边 · 冷战第三天',desc:'终关 · 难度 ★★★★★',diff:'★★★★★',init:10,
+ opening:['我一直在等你来找我，等了整整三天。','我已经开始认真考虑，我们到底还要不要继续走下去。'],
+ stages:{
+  angry:['这三天我每一条消息都打了又删，最后什么都没发出去。','前面那些事我一件件都还记得，我不是突然冷战的。','我把手机调成静音又调回来，反复了好几次。','我们连吵架都省了，这比吵架难受多了。'],
+  waver:['我不是要你低头认输，我是想知道，你有没有真的想过我们为什么走到这一步。','我最怕的不是吵架，是吵完你依然觉得「没什么大不了」。','这七天像一串小石子，一颗不重，全揣着就走不动了。','你要是还用哄前几次那套话，我这次真的会转身。'],
+  soft:['……你要是真想继续，就别只说这三天，说说以后。','我不是要你写保证书，我要一个以后吵架时的做法。','说具体点：下次你退开的时候，我该怎么知道你会回来。','我累了，但我还坐在这儿，这本身就是答案吧。'],
+  critical:['我等的其实一直不是一句对不起，是确认你还愿意留下来。','那就一起走下去吧，别再让我一个人猜。','周日晚那半小时，你别迟到。','雨快停了，我们出去走走吧。']
+ },
+ pass:'……那这次，我们一起走下去吧。',
+ bridge:'冷战第三天夜里，她把对话框打开又关掉。你也是。第七天的雨下得很轻。',
+ quick:[
+  {t:'这三天我也一直在看对话框。我把这七件事写下来逐条认了，以后每周日晚我们留半小时专门说事，不冷战、不隔夜。',d:16,type:'action',c:'good',f:['quant','action']},
+  {t:'我知道你那三天把消息打了又删，也知道压垮你的不是这一件，是前面每一次。是我在逃避。',d:14,type:'empathy',c:'good',f:['empathy']},
+  {t:'对不起，冷战是我先退开的，我不该让你一个人等。',d:7,type:'sincere',c:'good'},
+  {t:'我定个规矩：有矛盾当天先说一句「我需要想想，但不会消失」，最长不超过一天，之后一定回来谈。',d:14,type:'action',c:'good',f:['quant','boundary']},
+  {t:'这几天我也挺难受的。',d:0,type:'neutral',c:'mid'},
+  {t:'但是我那几天状态很差，我也没办法主动找你。',d:-16,type:'excuse',c:'bad'},
+  {t:'其实冷战是双方的问题，不能只说我。',d:-20,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，随便你。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'七日复盘',f:g=>g.flagSet.has('quant')},{n:'零失误通关',f:g=>g.badWords===0},{n:'高信任终局',f:g=>g.trust>=85}]
+}
+];
+
+const HIDDEN = {
+ day:8,title:'隐藏关卡 · 前任的对比',place:'抽屉边 · 旧照片',desc:'独立分支 · 开局原谅值 5',diff:'★★★★★',init:5,hidden:true,
+ opening:['……我前任从来不会犯这么多低级错误。','（她说完自己先愣了一下，眼圈红了。）我不是要拿你们比，我是真的有点撑不住了。'],
+ stages:{
+  angry:['你看，你现在是不是想说「那你怎么不回去找他」。','我也不喜欢自己说这种话，可我那一刻就是想知道，被认真对待是什么感觉。','说完我自己先愣了，我不是真的想提他。','我只是……找不到别的方式说「我撑不住了」。'],
+  waver:['我不需要你赢过谁，我需要你别再把话题绕开。','你要是只顾着证明你比他好，那就还是没听懂我在说什么。','比较是最笨的说法，可笨话有时候也是真话。','你别急着反驳，先听我把这句说完。'],
+  soft:['……你说说我们之间吧。就我们两个人的。','不要「以后会更好」，要说这七天里你到底看见了什么。','我不想要更好的人，我想要肯正视问题的人。','你把那七件事说一遍，我就信你没绕开。'],
+  critical:['我想要的从来不是更好的人，是愿意正视问题的你。','嗯。以后我们就只聊我们。','旧照片我收起来了，不是因为生气，是因为不用再拿出来比了。','这句我收下了，你也别再拿自己跟谁比。']
+ },
+ pass:'嗯。这句话我收下了。以后我们就只聊我们。',
+ bridge:'旧照片被她收进抽屉最底层。她说，以后我们就只聊我们。',
+ quick:[
+  {t:'我不跟他比，也不替自己辩。这七天是我的问题：迟到、忘日子、逃避。我想改的是我，不是赢过谁。',d:16,type:'action',c:'good',f:['compare']},
+  {t:'我知道你说这句话不是想刺激我，是攒了太久的委屈。我们先只说我们两个人的事。',d:14,type:'empathy',c:'good',f:['compare']},
+  {t:'对不起，是我让你到了要拿别人举例才说得出口的地步。',d:8,type:'sincere',c:'good'},
+  {t:'以后每周日我们把不舒服的事摊开说一次，不攒着、不比较、不翻旧账。',d:13,type:'action',c:'good',f:['compare','quant']},
+  {t:'我比他好多了，他肯定也有缺点。',d:-14,type:'shirk',c:'bad'},
+  {t:'不要总是拿别人跟我比，这样很不公平。',d:-18,type:'shirk',c:'bad'},
+  {t:'其实你前任也没你想的那么好。',d:-16,type:'shirk',c:'bad'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect',c:'bad'}
+ ],
+ ach:[{n:'坦诚之心',f:g=>g.flagSet.has('compare')}]
+};
+
+/* ================= 每关扩展话术池（每轮重新抽取） ================= */
+const EXTRA={
+ 1:[
+  {t:'我现在就打车到你地铁站出口，带一杯热抹茶拿铁，你别走开，十分钟到。',d:15,type:'action',f:['action']},
+  {t:'以后只要会晚到，我提前十五分钟把定位发给你，不用你干等。',d:14,type:'action',f:['quant']},
+  {t:'不解释了，我先点一份那家店的外卖送到你家，再当面跟你道歉。',d:14,type:'action',f:['action']},
+  {t:'下次约会提前半小时出门，闹钟提前两小时，迟到一次我请一个月奶茶。',d:13,type:'action',f:['quant']},
+  {t:'你排了二十分钟队还替我占着位置，那时候一定挺不好受的吧。',d:10,type:'empathy',f:['empathy']},
+  {t:'你一个人把双人餐吃完的时候，我猜你其实一直在看门口。',d:10,type:'empathy',f:['empathy']},
+  {t:'我知道你气的不是这四十分钟，是我连一句「马上到」都懒得发。',d:11,type:'empathy',f:['empathy']},
+  {t:'我现在过来还能赶上甜品吗？',d:0,type:'neutral'},
+  {t:'那家店下周末应该还开门。',d:0,type:'neutral'},
+  {t:'我出门前临时有个电话，实在走不开。',d:-12,type:'excuse'},
+  {t:'其实你也没提前说你会那么早到。',d:-16,type:'shirk'},
+  {t:'迟到而已，用不着上升到在不在意吧。',d:-18,type:'shirk'},
+  {t:'好了好了，我记着了，别再说了。',d:-8,type:'deflect'},
+  {t:'路上堵车我也没办法，你也体谅一下我。',d:-14,type:'excuse'}
+ ],
+ 2:[
+  {t:'我把一周年、你生日、我们第一次见面全标进日历，设了提前一周提醒。',d:15,type:'action',f:['quant','detail']},
+  {t:'今晚我订你念叨过的那家店，手写一张卡片，把这一年的事都写下来。',d:14,type:'action',f:['detail']},
+  {t:'周末补过一整天，行程我列好发给你，你只用决定想不想去。',d:13,type:'action',f:['quant']},
+  {t:'以后每个属于我们的日子，提前一周我把安排发给你确认。',d:14,type:'action',f:['quant','detail']},
+  {t:'你反复暗示那几次我一次都没接住，你大概是从期待慢慢变成失望的。',d:12,type:'empathy',f:['empathy','detail']},
+  {t:'礼物贵不贵从来不是重点，你要的只是我把你记在心上。',d:10,type:'empathy',f:['empathy']},
+  {t:'补过纪念日的话，你想去哪儿？',d:0,type:'neutral'},
+  {t:'我翻了下日历，那天是周三。',d:0,type:'neutral'},
+  {t:'其实这种日子过不过都一样，形式大于内容。',d:-18,type:'shirk'},
+  {t:'最近项目太忙，我根本没精力记这些。',d:-12,type:'excuse'},
+  {t:'别生气了，冷静点，明年补也一样。',d:-8,type:'deflect'},
+  {t:'你怎么这样，忘了日子又不是分手。',d:-16,type:'shirk'},
+  {t:'我保证明年一定记得，绝对做到。',d:-4,type:'excuse',f:['pie']}
+ ],
+ 3:[
+  {t:'我现在去排队买两份同款，回来你先挑，我一口都不动。',d:15,type:'action',f:['share','action']},
+  {t:'以后限定款一律买双份，写进我们的小约定，先留你那一份。',d:13,type:'action',f:['share','quant']},
+  {t:'冰箱里剩的点心我全留给你，今晚我做你爱吃的当赔罪。',d:12,type:'action',f:['share']},
+  {t:'下次买之前我先问你一句要不要，不再自己先动手。',d:14,type:'action',f:['quant']},
+  {t:'你午休特意留一半、还拍了照片想一起拆，我却连问都没问。',d:12,type:'empathy',f:['empathy']},
+  {t:'你在意的不是一颗丸子，是我下意识先想到自己。',d:11,type:'empathy',f:['empathy']},
+  {t:'那家店明天还有限定款吗？',d:0,type:'neutral'},
+  {t:'要不我们明天再去买一次。',d:0,type:'neutral'},
+  {t:'饿起来就没顾上，也不至于上纲上线吧。',d:-14,type:'shirk'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect'},
+  {t:'一颗丸子而已，明天给你买一整盒。',d:-10,type:'deflect'},
+  {t:'其实你自己也没说要留给我啊。',d:-16,type:'shirk'},
+  {t:'下次我注意，你别气了。',d:-8,type:'deflect'}
+ ],
+ 4:[
+  {t:'今晚我把你那十几条逐条回完，以后忙之前先说一声，不让你对着已读发呆。',d:15,type:'action',f:['action']},
+  {t:'我设两个固定时段认真回消息，重要的事不隔夜，你随时可以查。',d:14,type:'action',f:['quant']},
+  {t:'以后开会前我先发一句「晚点回你但我在」，不让已读变成已读不回。',d:14,type:'action',f:['quant']},
+  {t:'你发过的每一条我今晚都补上回应，从那只橘猫开始。',d:13,type:'action',f:['action']},
+  {t:'你满心期待发给我，最后只有你一个人把话说完，这感觉太孤单了。',d:11,type:'empathy',f:['empathy']},
+  {t:'你现在发消息前都要犹豫会不会打扰我，是我把你逼成这样的。',d:12,type:'empathy',f:['empathy']},
+  {t:'我看见了，但拖着拖着就当成回过了。',d:0,type:'neutral'},
+  {t:'你发的那只橘猫我其实看了。',d:0,type:'neutral'},
+  {t:'这几天太忙了，手机没电，没看到。',d:-12,type:'excuse',f:['suspicion']},
+  {t:'别生气了，冷静点，随便你。',d:-8,type:'deflect'},
+  {t:'其实你也发了十几条，我总不能条条都回吧。',d:-18,type:'shirk'},
+  {t:'我不是要求秒回，你也别要求我。',d:-16,type:'shirk'},
+  {t:'多喝热水，别生气了。',d:-8,type:'deflect'}
+ ],
+ 5:[
+  {t:'以后这类场合我提前报备，地点、人员都发你，你随时可以来。',d:16,type:'action',f:['boundary','quant']},
+  {t:'非必要的单独异性会面我不再安排，工作聚餐改成多人在场或线上。',d:15,type:'action',f:['boundary']},
+  {t:'我们定个双向透明的规矩，行程彼此公开，不用再猜。',d:14,type:'action',f:['boundary']},
+  {t:'今晚我把那顿饭的前因后果、在场的人全部说清楚，不省一个字。',d:13,type:'action',f:['action']},
+  {t:'你要先纠结能不能问出口，这份不安是我给的。',d:12,type:'empathy',f:['empathy']},
+  {t:'你在意的不是那顿饭，是我觉得「没必要告诉你」。',d:11,type:'empathy',f:['empathy']},
+  {t:'那顿饭是项目组临时约的。',d:0,type:'neutral'},
+  {t:'你要不要看看聊天记录？',d:0,type:'neutral'},
+  {t:'都是因为项目结束大家才一起吃，我也没办法。',d:-14,type:'excuse'},
+  {t:'其实你管得也太细了。',d:-18,type:'shirk'},
+  {t:'别生气了，冷静点，我以后注意。',d:-8,type:'deflect'},
+  {t:'你太敏感了，不要胡思乱想。',d:-20,type:'shirk'},
+  {t:'只是同事而已，用不着上纲上线。',d:-16,type:'shirk'}
+ ],
+ 6:[
+  {t:'我不说「一定改」。今晚 23 点前把手机放客厅，明早把记录发你查。',d:16,type:'action',f:['quant']},
+  {t:'这周先做到一件事：每天 23 点前收工，作息表你随时核对。',d:15,type:'action',f:['quant']},
+  {t:'这周只改一件事：出门前把要带的东西列成清单，周日给你看记录。',d:14,type:'action',f:['quant']},
+  {t:'以前九次保证都不算数，这次只交一个小目标，做不到我自己说明。',d:13,type:'action',f:['quant']},
+  {t:'你已经懒得期待了，比生气更累的是反复失望，是我造成的。',d:10,type:'empathy',f:['empathy']},
+  {t:'我听腻了自己的保证，你比我更早就听腻了。',d:9,type:'empathy',f:['empathy']},
+  {t:'我这次真的会改，你再相信我一次。',d:0,type:'neutral',f:['pie']},
+  {t:'要不你定个目标给我？',d:0,type:'neutral'},
+  {t:'其实你也管得太严了，谁还没点爱好。',d:-20,type:'shirk'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect'},
+  {t:'我上次是忙，这次不一样。',d:-12,type:'excuse'},
+  {t:'我发誓这是最后一次，绝对做到。',d:-4,type:'excuse',f:['pie']}
+ ],
+ 7:[
+  {t:'这三天我每天都在看对话框。以后矛盾当天先说一句「我需要想想但不会消失」，最长不超过一天。',d:16,type:'action',f:['quant','boundary']},
+  {t:'我把这七件事逐条写下来认了，每周日晚留半小时专门说事，不冷战不隔夜。',d:16,type:'action',f:['quant']},
+  {t:'我订了周日面对面的时间，把这七天一件件说完，不再用沉默躲。',d:15,type:'action',f:['quant']},
+  {t:'以后不管吵成什么样，我先找你，不让你一个人等。',d:14,type:'action',f:['action']},
+  {t:'你那三天把消息打了又删，我知道你不是不想找我，是怕又失望。',d:13,type:'empathy',f:['empathy']},
+  {t:'压垮你的不是这一件，是前面每一次我都觉得没什么大不了。',d:12,type:'empathy',f:['empathy']},
+  {t:'这几天我也挺难受的。',d:0,type:'neutral'},
+  {t:'我们要不要见面谈？',d:0,type:'neutral'},
+  {t:'但是我那几天状态很差，我也没办法主动找你。',d:-16,type:'excuse'},
+  {t:'别生气了，冷静点，随便你。',d:-8,type:'deflect'},
+  {t:'你也没主动找我啊，凭什么只怪我。',d:-18,type:'shirk'},
+  {t:'其实冷战是双方的问题，不能只说我。',d:-20,type:'shirk'}
+ ],
+ 8:[
+  {t:'我不比较，也不辩。这七天是我一次次没做好，我想改的是我自己。',d:16,type:'action',f:['compare']},
+  {t:'我不需要赢过谁，我只想让你不用再拿别人举例才说得出口。',d:15,type:'action',f:['compare']},
+  {t:'以后有委屈当天讲，不攒到要拿别人举例才说出口。',d:14,type:'action',f:['compare','quant']},
+  {t:'你说那句话的时候，攒的委屈一定比生气多得多。',d:12,type:'empathy',f:['empathy','compare']},
+  {t:'我听懂了，你不是想刺激我，是想知道被认真对待是什么感觉。',d:13,type:'empathy',f:['empathy','compare']},
+  {t:'我们只聊我们两个人的事，好吗？',d:0,type:'neutral'},
+  {t:'我比他好多了，他肯定也有缺点。',d:-14,type:'shirk'},
+  {t:'不要总是拿别人跟我比，这样很不公平。',d:-18,type:'shirk'},
+  {t:'其实你前任也没你想的那么好。',d:-16,type:'shirk'},
+  {t:'别生气了，冷静点，多喝热水。',d:-8,type:'deflect'},
+  {t:'拿别人来比，对我也不公平吧。',d:-16,type:'shirk'}
+ ]
+};
+
+const STAGES=[
+ {k:'angry',min:0,max:39,label:'指责 / 委屈期'},
+ {k:'waver',min:40,max:59,label:'松口动摇期'},
+ {k:'soft',min:60,max:79,label:'软心期'},
+ {k:'critical',min:80,max:99,label:'心动临界点'}
+];
+const stageOf=v=>STAGES.find(s=>v>=s.min&&v<=s.max)||null;
+
+/* ================= 难度曲线（初期宽、后期严） =================
+   q/qLate = [高分, 共情, 中立, 扣分] 的前/后阶段配额
+   plain   = 所有加分的全局衰减；emp = 纯共情/纯认错的额外衰减
+   rushAt/rush = 「一句走心拉满」的触发原谅值 / 所需分值           */
+const DIFF=[null,
+ {q:[4,2,1,1],qLate:[5,2,1,0],plain:1,   emp:1,   hi:2,rushAt:76,rush:12},
+ {q:[4,2,1,1],qLate:[4,2,1,1],plain:1,   emp:1,   hi:2,rushAt:78,rush:12},
+ {q:[3,2,1,2],qLate:[4,2,1,1],plain:.96, emp:.9,  hi:2,rushAt:78,rush:12},
+ {q:[3,2,1,2],qLate:[3,2,1,2],plain:.92, emp:.8,  hi:2,rushAt:79,rush:11},
+ {q:[2,2,2,2],qLate:[3,2,2,1],plain:.84, emp:.7,  hi:2,rushAt:82,rush:11},
+ {q:[2,2,2,2],qLate:[3,2,2,1],plain:.80, emp:.62, hi:2,rushAt:83,rush:11},
+ {q:[2,2,2,2],qLate:[2,2,2,2],plain:.72, emp:.55, hi:2,rushAt:84,rush:11},
+ {q:[2,2,2,2],qLate:[2,2,2,2],plain:.72, emp:.5,  hi:2,rushAt:83,rush:11}
+];
+const diffOf=()=>DIFF[L.hidden?8:L.day]||DIFF[1];
+
+/* ================= 真人头像（AI 生成，内嵌） ================= */
+const AVF={angry:'data:image/jpeg;base64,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',waver:'data:image/jpeg;base64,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',
+ soft:'data:image/jpeg;base64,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',critical:'data:image/jpeg;base64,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'};
+const AVM='data:image/jpeg;base64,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';
+const RINGS={angry:'#f4bcc9',waver:'#f2d0ae',soft:'#eea6c2',critical:'#ec7099'};
+
+/* ================= 场景浅色背景插画 ================= */
+const SCENES={
+ 1:{ac:'#f0a98a',c1:'#fff3ea',c2:'#ffe6e8',m:'<g opacity=".88">'+
+   '<rect x="55" y="46" width="360" height="16" rx="5" fill="#e8b9a0"/>'+
+   '<path d="M75 62 h56 v78 h-56 z M175 62 h56 v78 h-56 z M275 62 h56 v78 h-56 z M375 62 h30 v78 h-30 z" fill="#fff"/>'+
+   '<circle cx="405" cy="190" r="26" fill="#f5c69e"/><rect x="399" y="162" width="12" height="7" rx="2" fill="#e0a882"/>'+
+   '<ellipse cx="235" cy="640" rx="128" ry="34" fill="#fff"/>'+
+   '<rect x="178" y="606" width="54" height="28" rx="12" fill="#f7d9c4"/><rect x="240" y="606" width="54" height="28" rx="12" fill="#f7d9c4"/>'+
+   '<circle cx="205" cy="606" r="13" fill="#f3a9a0"/><circle cx="267" cy="606" r="13" fill="#f3a9a0"/></g>'},
+ 2:{ac:'#f09bb4',c1:'#fff1f4',c2:'#ffe9ef',m:'<g opacity=".88">'+
+   '<circle cx="110" cy="150" r="30" fill="#f9c3cf"/><path d="M110 180 q-6 20 0 60" stroke="#e9b3bf" stroke-width="2" fill="none"/>'+
+   '<circle cx="375" cy="120" r="24" fill="#f8d3ae"/><path d="M375 144 q6 20 0 52" stroke="#e9b3bf" stroke-width="2" fill="none"/>'+
+   '<rect x="150" y="520" width="170" height="90" rx="14" fill="#fff"/><rect x="150" y="540" width="170" height="20" fill="#f9cdd8"/>'+
+   '<rect x="180" y="488" width="7" height="34" fill="#f2a9bd"/><circle cx="183.5" cy="482" r="7" fill="#f6c46a"/>'+
+   '<rect x="235" y="488" width="7" height="34" fill="#f2a9bd"/><circle cx="238.5" cy="482" r="7" fill="#f6c46a"/>'+
+   '<rect x="288" y="488" width="7" height="34" fill="#f2a9bd"/><circle cx="291.5" cy="482" r="7" fill="#f6c46a"/></g>'},
+ 3:{ac:'#eda878',c1:'#fff6ea',c2:'#ffeadf',m:'<g opacity=".88">'+
+   '<circle cx="88" cy="180" r="34" fill="#ffe0c9"/>'+
+   '<path d="M145 570 h180 q-12 62 -90 62 q-78 0 -90 -62 z" fill="#f7d3bf"/>'+
+   '<ellipse cx="235" cy="570" rx="90" ry="17" fill="#fff"/>'+
+   '<circle cx="205" cy="562" r="19" fill="#eab18f"/><circle cx="240" cy="558" r="19" fill="#eab18f"/><circle cx="272" cy="563" r="19" fill="#eab18f"/>'+
+   '<path d="M330 500 L390 610 M348 496 L406 606" stroke="#d9a486" stroke-width="5" stroke-linecap="round"/></g>'},
+ 4:{ac:'#a8bce8',c1:'#f4f7ff',c2:'#ffeff4',m:'<g opacity=".88">'+
+   '<rect x="140" y="180" width="190" height="330" rx="26" fill="#fff" stroke="#efc9d3" stroke-width="4"/>'+
+   '<rect x="152" y="215" width="166" height="262" rx="10" fill="#fff6f7"/>'+
+   '<rect x="168" y="240" width="96" height="34" rx="12" fill="#f7d7e0"/>'+
+   '<rect x="168" y="288" width="120" height="34" rx="12" fill="#f7d7e0"/>'+
+   '<rect x="168" y="336" width="86" height="34" rx="12" fill="#f7d7e0"/>'+
+   '<circle cx="318" cy="404" r="10" fill="#cfe9dc"/><path d="M313 404 l4 4 l7 -8" stroke="#3fa37c" stroke-width="2" fill="none"/>'+
+   '<circle cx="235" cy="195" r="5" fill="#efc9d3"/></g>'},
+ 5:{ac:'#e9b98f',c1:'#fff4ee',c2:'#fdeaf0',m:'<g opacity=".88">'+
+   '<circle cx="385" cy="140" r="42" fill="#ffe6b8"/>'+
+   '<rect x="55" y="90" width="130" height="200" rx="12" fill="#fff" opacity=".7"/>'+
+   '<rect x="120" y="90" width="4" height="200" fill="#f0d6d8"/><rect x="55" y="188" width="130" height="4" fill="#f0d6d8"/>'+
+   '<rect x="60" y="540" width="350" height="18" rx="8" fill="#eec7b3"/>'+
+   '<path d="M170 490 h44 l-6 50 h-32 z" fill="#fff"/><path d="M260 490 h44 l-6 50 h-32 z" fill="#fff"/>'+
+   '<circle cx="235" cy="470" r="24" fill="#f8d8c4"/></g>'},
+ 6:{ac:'#e5a6bb',c1:'#fff8ef',c2:'#f8ecf3',m:'<g opacity=".88">'+
+   '<circle cx="235" cy="350" r="96" fill="#fff" stroke="#f0cdd5" stroke-width="8"/>'+
+   '<circle cx="235" cy="350" r="72" fill="#fff8f6"/>'+
+   '<path d="M235 350 v-46 M235 350 l34 20" stroke="#e98aa8" stroke-width="6" stroke-linecap="round"/>'+
+   '<circle cx="235" cy="350" r="6" fill="#e98aa8"/>'+
+   '<circle cx="160" cy="258" r="16" fill="#f7c9a0"/><circle cx="312" cy="258" r="16" fill="#f7c9a0"/>'+
+   '<path d="M100 560 h270" stroke="#eec9b6" stroke-width="8" stroke-linecap="round"/>'+
+   '<path d="M60 130 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6 l14 -6 z" fill="#f6d19a"/></g>'},
+ 7:{ac:'#a9c4d8',c1:'#f2f7fb',c2:'#fdeef1',m:'<g opacity=".88">'+
+   '<rect x="100" y="90" width="270" height="330" rx="14" fill="#fff" opacity=".75"/>'+
+   '<path d="M235 90 v330 M100 255 h270" stroke="#efd3da" stroke-width="6"/>'+
+   '<path d="M130 130 l-10 34 M180 160 l-10 34 M300 130 l-10 34 M350 190 l-10 34 M280 300 l-10 34" stroke="#cfdce8" stroke-width="4" stroke-linecap="round"/>'+
+   '<path d="M120 540 q60 -70 120 0 z" fill="#f3b9c8"/><path d="M240 540 q60 -70 120 0 z" fill="#f6cfae"/>'+
+   '<path d="M180 540 v40 M300 540 v40" stroke="#d6a8b2" stroke-width="4" stroke-linecap="round"/></g>'},
+ 8:{ac:'#d7aed8',c1:'#fdf1f6',c2:'#f7eefb',m:'<g opacity=".88">'+
+   '<circle cx="390" cy="130" r="38" fill="#ffe2c0"/>'+
+   '<rect x="120" y="180" width="230" height="170" rx="8" fill="#fff" transform="rotate(-6 235 265)"/>'+
+   '<rect x="136" y="196" width="198" height="130" rx="4" fill="#fbe4e6" transform="rotate(-6 235 261)"/>'+
+   '<rect x="100" y="470" width="270" height="150" rx="10" fill="#fff"/>'+
+   '<path d="M100 470 L235 570 L370 470" stroke="#f0cdd5" stroke-width="5" fill="none"/>'+
+   '<circle cx="235" cy="545" r="16" fill="#f2a9bd"/></g>'}
+};
+function bgSVG(day){
+ const s=SCENES[day]||SCENES[1];
+ return '<svg viewBox="0 0 470 700" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+  '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">'+
+  '<stop offset="0" stop-color="'+s.c1+'"/><stop offset="1" stop-color="'+s.c2+'"/></linearGradient></defs>'+
+  '<rect width="470" height="700" fill="url(#sg)"/>'+
+  '<circle cx="55" cy="115" r="72" fill="#fff" opacity=".3"/>'+
+  '<circle cx="420" cy="520" r="100" fill="#fff" opacity=".26"/>'+
+  '<circle cx="395" cy="85" r="38" fill="#fff" opacity=".3"/>'+
+  '<circle cx="40" cy="600" r="120" fill="'+(s.ac||'#f0a98a')+'" opacity=".16"/>'+
+  '<circle cx="440" cy="300" r="85" fill="'+(s.ac||'#f0a98a')+'" opacity=".12"/>'+s.m+'</svg>';
+}
+
+/* ================= 全局状态 ================= */
+let L=null,locked=false,hiddenMode=false;
+let G={
+ levelIndex:0,trust:40,cleared:0,achievements:[],unlockedHidden:false,torch:'',
+ items:{bag:3,gift:2},ending:null,allFast:true,badByDay:{},fastByDay:{},chatTheme:'default'
+};
+let S=null; // 单局状态
+function freshState(){
+ return {forgiveness:L.init,roundsLeft:10,used:0,oil:0,sloppy:0,blame:0,suspicion:false,
+  lastSig:'',repeat:1,hotWater:0,minForg:999,badWords:0,deflectCount:0,shirkCount:0,
+  flagSet:new Set(),turnCount:0,lastQuick:null,usedLines:new Set(),salt:Math.floor(Math.random()*1e6),
+  replay:L.hidden?!!G.torch:G.cleared>=L.day};
+}
+const KEY='honghong7_save_v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({levelIndex:G.levelIndex,trust:G.trust,
+ cleared:G.cleared,achievements:G.achievements,unlockedHidden:G.unlockedHidden,torch:G.torch,
+ items:G.items,ending:G.ending,allFast:G.allFast,badByDay:G.badByDay,chatTheme:G.chatTheme,fastByDay:G.fastByDay}));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s);}catch(e){}}
+
+/* ================= 渲染 ================= */
+const CG_SVG='<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg">'+
+ '<defs><linearGradient id="cgSky" x1="0" y1="0" x2="0" y2="1">'+
+ '<stop offset="0" stop-color="#fdeaf2"/><stop offset="1" stop-color="#fff6e9"/></linearGradient></defs>'+
+ '<rect width="320" height="150" fill="url(#cgSky)"/>'+
+ '<circle cx="252" cy="38" r="22" fill="#ffdfae" opacity=".8"/>'+
+ '<path d="M0 118 q80 -18 160 0 t160 0 v32 H0 z" fill="#f7d8e2" opacity=".75"/>'+
+ '<path d="M0 132 q80 -12 160 2 t160 -4 v20 H0 z" fill="#efc6d6" opacity=".7"/>'+
+ '<path d="M138 128 q22 -40 44 0 z" fill="#e98fae" opacity=".85"/>'+
+ '<path d="M160 88 v42" stroke="#c77f95" stroke-width="3" stroke-linecap="round"/>'+
+ '<circle cx="149" cy="96" r="8" fill="#6f4a55"/><circle cx="171" cy="95" r="8" fill="#7a505c"/>'+
+ '<path d="M141 104 q8 -8 16 0 v26 h-16 z" fill="#f5a7bb"/><path d="M163 103 q8 -8 16 0 v27 h-16 z" fill="#f3c099"/>'+
+ '<circle cx="60" cy="42" r="2" fill="#fff"/><circle cx="96" cy="26" r="1.6" fill="#fff"/>'+
+ '<circle cx="212" cy="58" r="1.8" fill="#fff"/><circle cx="286" cy="86" r="1.6" fill="#fff"/>'+
+ '<path d="M24 60 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 z" fill="#ffd9a8"/>'+
+ '</svg>';
+function applyTheme(){
+ const on=G.chatTheme==='star';
+ $('#app').classList.toggle('theme-star',on);
+ const bg=$('#stageBg');
+ if(on&&bg.innerHTML.indexOf('starfield')<0)bg.innerHTML+='<div class="starfield"></div>';
+ if(!on)bg.innerHTML=bg.innerHTML.replace('<div class="starfield"></div>','');
+}
+function renderHUD(){
+ $('#hudDay').textContent=L.hidden?'隐藏关卡':('Day '+L.day);
+ $('#hudRounds').textContent='剩余 '+S.roundsLeft+' 轮';
+ $('#hudVal').textContent=Math.round(S.forgiveness);
+ $('#barFill').style.width=clamp(S.forgiveness,0,100)+'%';
+ const dots=7;let h='';
+ for(let i=0;i<dots;i++){
+  let c=i<G.cleared?'done':(i===G.levelIndex&&!L.hidden?'on':'');
+  h+='<div class="dot '+c+'">'+(i+1)+'</div>';
+ }
+ if(L.hidden)h+='<div class="dot on">✦</div>';
+ $('#dots').innerHTML=h;
+ const st=stageOf(S.forgiveness);
+ const mood=st?st.k:'critical';
+ $('#moodAv').src=AVF[mood]||AVF.angry;
+ $('#moodAv').style.borderColor=RINGS[mood]||RINGS.critical;
+ $('#stageChip').textContent=st?st.label:(S.forgiveness>=100?'已通关':'心动临界点');
+ let tags=[];
+ if(S.sloppy>0)tags.push('敷衍Debuff · 加分减半 '+S.sloppy+'轮');
+ if(S.blame>0)tags.push('甩锅Debuff · 持续质问 '+S.blame+'轮');
+ if(S.suspicion)tags.push('猜疑Debuff · 每轮 -5');
+ if(S.oil>=2)tags.push('情绪敏感度↑ · 扣分 x'+(1+Math.min(S.oil,5)*0.1).toFixed(1));
+ $('#debuffs').innerHTML=tags.map(x=>'<span class="tag">'+x+'</span>').join('');
+ $('#itemBag').textContent='🧧 补救锦囊 +1轮 ('+G.items.bag+')';
+ $('#itemBag').disabled=G.items.bag<=0;
+ $('#itemGift').textContent='🎁 心意礼盒 清Debuff ('+G.items.gift+')';
+ $('#itemGift').disabled=G.items.gift<=0||(!S.sloppy&&!S.blame&&!S.suspicion);
+}
+function addBubble(text,who){
+ const c=$('#chat');
+ const nearBottom=c.scrollHeight-c.scrollTop-c.clientHeight<80; // 追加前先判断是否贴在底部
+ if(who==='ai'||who==='me'){
+  const st=S?stageOf(S.forgiveness):null;
+  const k=st?st.k:'angry';
+  const row=document.createElement('div');row.className='avrow'+(who==='me'?' me':'');
+  const av=document.createElement('div');av.className='avatar';
+  av.innerHTML='<img src="'+(who==='ai'?(AVF[k]||AVF.angry):AVM)+'" alt="'+(who==='ai'?'林知夏':'你')+'">';
+  av.style.borderColor=who==='ai'?(RINGS[k]||RINGS.angry):'#f2d8c8';
+  const col=document.createElement('div');col.className='avcol';
+  const w=document.createElement('div');w.className='who'+(who==='me'?' me':'');
+  w.textContent=who==='ai'?'林知夏':'你';
+  const b=document.createElement('div');b.className='bub '+(who==='ai'?'ai':'me');b.textContent=text;
+  col.appendChild(w);col.appendChild(b);
+  if(who==='ai'){row.appendChild(av);row.appendChild(col);}else{row.appendChild(col);row.appendChild(av);}
+  c.appendChild(row);
+ }else{
+  const d=document.createElement('div');d.className='msg sys';
+  const b=document.createElement('div');b.className='bub sys';b.textContent=text;
+  d.appendChild(b);c.appendChild(d);
+ }
+ // 玩家上滑翻旧聊天时不要被新消息强行拉回底部
+ if(nearBottom)c.scrollTop=c.scrollHeight;
+}
+function autoScroll(c){
+ const near=c.scrollHeight-c.scrollTop-c.clientHeight<80;
+ if(near)c.scrollTop=c.scrollHeight;
+}
+function floatDelta(d){
+ const el=$('#float');el.textContent=(d>0?'+':'')+d;
+ el.style.color=d>0?'var(--green)':d<0?'var(--red)':'var(--muted)';
+ el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+}
+function pickQuick(){
+ // 按文本去重：quick 与 EXTRA 中存在同句，避免同一轮抽出两条一模一样的选项
+ const seen=new Set();
+ const all=(L.quick||[]).concat(EXTRA[L.hidden?8:L.day]||[]).filter(q=>{
+  if(seen.has(q.t))return false;seen.add(q.t);return true;
+ });
+ const st=stageOf(S.forgiveness),k=st?st.k:'angry';
+ const late=(k==='soft'||k==='critical');
+ const DF=diffOf(),qa=late?DF.qLate:DF.q;
+ const quota={good:qa[0],empathy:qa[1],mid:qa[2],bad:qa[3]};
+ const groups={good:[],empathy:[],mid:[],bad:[]};
+ const grp=q=>q.d>=10?'good':q.d>0?'empathy':q.d===0?'mid':'bad';
+ all.forEach(q=>groups[grp(q)].push(q));
+ const used=S.lastQuick||new Set();
+ let seed=(((L.hidden?8:L.day)*101)+S.used*37+Math.round(S.forgiveness)*7+S.salt)>>>0;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+ const newer=(a,b)=>(used.has(a.t)?1:0)-(used.has(b.t)?1:0);
+ let out=[];
+ for(const key in quota){
+  const arr=shuffle(groups[key].slice()).sort(newer);
+  out=out.concat(arr.slice(0,quota[key]));
+ }
+ if(out.length<8){
+  const rest=shuffle(all.filter(q=>out.indexOf(q)<0)).sort(newer);
+  out=out.concat(rest.slice(0,8-out.length));
+ }
+ // 与上一轮最多重合 1 条（留一条「套话诱饵」保留反噬机制）
+ let g1=0;
+ while(out.filter(q=>used.has(q.t)).length>1&&g1++<8){
+  const idx=out.findIndex(q=>used.has(q.t));
+  let alt=groups[grp(out[idx])].find(x=>out.indexOf(x)<0&&!used.has(x.t));
+  if(!alt)alt=all.find(x=>out.indexOf(x)<0&&!used.has(x.t));
+  if(!alt)break;
+  out[idx]=alt;
+ }
+ // 保底：每轮至少 DF.hi 条高分选项，且优先用本轮没出现过的高分项
+ let hi=out.filter(q=>q.d>=12).length,g2=0;
+ while(hi<DF.hi&&g2++<4){
+  let c=shuffle(groups.good.filter(q=>q.d>=12&&out.indexOf(q)<0&&!used.has(q.t)));
+  if(!c.length)c=shuffle(groups.good.filter(q=>q.d>=12&&out.indexOf(q)<0));
+  if(!c.length)break;
+  let idx=-1,min=999;
+  out.forEach((q,j)=>{if(q.d>=10&&q.d<min){min=q.d;idx=j;}});
+  if(idx<0)break;
+  out[idx]=c[0];hi=out.filter(q=>q.d>=12).length;
+  if(hi>=DF.hi)break;
+ }
+ shuffle(out);
+ S.lastQuick=new Set(out.map(q=>q.t));
+ return out;
+}
+function renderQuick(){
+ const qs=pickQuick();
+ $('#quickBox').innerHTML=qs.map((q,i)=>'<button class="q" data-i="'+i+'"><i></i><span>'+q.t+'</span></button>').join('');
+ $('#quickBox').querySelectorAll('.q').forEach((b,i)=>b.onclick=()=>{
+  if(locked){if(curPlay)curPlay.speed();return;} // 她还在说话时点选项＝快进，不再静默无反应
+  const q=qs[i];
+  submit({t:q.t,d:q.d,type:q.type,f:q.f||[]});
+ });
+}
+function setDockWaiting(on){
+ const el=document.querySelector('#quickTitle span:last-child');
+ if(el)el.textContent=on?'她正在说话…（点选项可快进）':'8 选 1 · 点选即发送';
+}
+let curPlay=null;
+function playLines(lines,done){
+ let i=0,fast=false,timer=null;
+ setDockWaiting(true);
+ const step=()=>{
+  if(i>=lines.length){$('#typing').textContent='';autoScroll($('#chat'));
+   curPlay=null;setDockWaiting(false);done&&done();return;}
+  $('#typing').textContent='林知夏 正在输入…（点击对话快进）';
+  timer=setTimeout(()=>{addBubble(lines[i++],'ai');$('#typing').textContent='';step();},fast?70:430);
+ };
+ curPlay={speed:()=>{
+  if(fast)return;
+  fast=true;
+  if(timer){clearTimeout(timer);timer=null;step();} // 立刻推进当前这一句，而不是只影响下一句
+ }};
+ step();
+}
+
+/* ================= 流程 ================= */
+function enterLevel(idx,hidden){
+ hiddenMode=!!hidden;L=hidden?HIDDEN:LEVELS[idx];
+ if(!hidden)G.levelIndex=idx;
+ S=freshState();locked=true;
+ // 重开/重试本关时清除当天的坏话记录，避免失败的一局永久锁死隐藏结局
+ if(G.badByDay&&!hidden)delete G.badByDay[L.day];
+ $('#sTitle').classList.add('hide');$('#sGame').classList.remove('hide');$('#hud').classList.remove('hide');
+ $('#overlay').classList.add('hide');$('#chat').innerHTML='';
+ $('#stageBg').innerHTML=bgSVG(L.hidden?8:L.day);applyTheme();
+ $('#scTitle').textContent=(hidden?'✦ ':'Day '+L.day+' · ')+L.title;
+ $('#scDesc').textContent=(L.place?L.place+' · ':'')+L.desc;
+ addBubble('【'+L.title+'】'+L.desc,'sys');
+ addBubble('原谅值 '+L.init+' / 100 · 共 10 轮机会。降到 0 会彻底决裂。','sys');
+ if(!hidden&&L.day>1&&LEVELS[L.day-2].bridge){
+  addBubble('【七日之间】'+LEVELS[L.day-2].bridge,'sys');
+  const last=$('#chat').lastElementChild;if(last)last.classList.add('bridgeMsg');
+ }
+ renderHUD();renderQuick();
+ playLines(L.opening,()=>{locked=false;});
+ save();
+}
+function submit(turn){
+ if(locked||S.roundsLeft<=0)return;
+ const text=(turn.t||'').trim();if(!text)return;
+ locked=true;S.used++;S.turnCount++;S.roundsLeft--;
+ addBubble(text,'me');
+ const before=stageOf(S.forgiveness);
+ let d=turn.d,type=turn.type,f=turn.f||[];
+ const sig=norm(text).slice(0,14);
+ if(sig===S.lastSig)S.repeat++;else{S.repeat=1;S.lastSig=sig;}
+
+ // 彩蛋：连续三次敷衍话 → 进度条幻觉
+ if(type==='deflect'){S.hotWater++;S.deflectCount++;}else S.hotWater=0;
+ if(S.hotWater>=3){
+  playLines(['你是不是以为我头顶有个进度条？可惜，我不是游戏里的NPC。'],()=>{
+   const was=S.forgiveness;S.forgiveness=0;renderHUD();floatDelta(-was);
+   showResult('egg');
+  });return;
+ }
+ // 话术反噬
+ if(S.repeat===2&&d>0)d=3;
+ if(S.repeat>=3)d=-6;
+ // Debuff 与情绪敏感度
+ if(d>0&&S.sloppy>0)d=Math.floor(d/2);
+ if(d>0&&S.blame>0)d=Math.max(0,d-3);
+ if(d<0)d=Math.round(d*(1+Math.min(S.oil,5)*0.1));
+ if(d<0&&L.sulky)d=Math.round(d*1.5); // 撒娇型生气：敷衍重扣
+ if(S.suspicion)d-=5;
+ // 难度曲线：后期所有加分衰减，纯共情/纯认错再额外衰减
+ const DF=diffOf();
+ if(d>0){
+  d=Math.round(d*DF.plain);
+  if(type==='empathy'||type==='sincere')d=Math.round(d*DF.emp);
+ }
+ // 承诺冷却：Day6 只认可查证的小目标，空口共情/道歉几乎不加分
+ if(L.quantOnly&&d>0&&!f.includes('quant'))d=Math.min(d,2);
+ d=clamp(d,-22,18);
+ // 心动临界点：一句走心对白可拉满（后期门槛更高）
+ if(S.forgiveness>=DF.rushAt&&d>=DF.rush&&(type==='empathy'||type==='action'))d=100-S.forgiveness;
+ // 口是心非：隐藏 +5（不抵消话术反噬）
+ let secret=false;
+ if(type==='sincere'&&S.turnCount===3&&S.forgiveness<80&&S.repeat<3){d+=5;secret=true;}
+ S.forgiveness=clamp(S.forgiveness+d,0,100);
+ S.minForg=Math.min(S.minForg,S.forgiveness);
+ floatDelta(d);
+
+ // 状态与信任度
+ f.forEach(x=>S.flagSet.add(x));
+ if(type==='deflect'){S.sloppy=3;S.oil++;S.badWords++;}
+ if(type==='excuse'){S.blame=2;S.oil++;S.badWords++;}
+ if(type==='shirk'){S.oil+=2;S.badWords++;S.shirkCount++;}
+ if(type==='deflect'||type==='shirk')G.badByDay[L.day]=1;
+ if(type==='pie'){S.oil++;G.trust=clamp(G.trust-4,0,100);}
+ if(f.includes('suspicion')&&L.suspicion)S.suspicion=true;
+ if(d>0&&!S.replay)G.trust=clamp(G.trust+(f.includes('quant')||f.includes('boundary')?2:1),0,100);
+ if(type==='shirk'||type==='excuse'||type==='deflect')G.trust=clamp(G.trust-3,0,100);
+ if(S.sloppy>0)S.sloppy--;
+ if(S.blame>0)S.blame--;
+ renderHUD();save();
+
+ const after=stageOf(S.forgiveness);
+ const lines=[];
+ lines.push(feedback(d,type,secret,f));
+ if(secret)lines.push('（嘴上说走开，原谅值却悄悄 +5）走开啦，我现在不想听你说这些。');
+ if(S.blame>0)lines.push('我现在不想听你的解释。你先回答我：你到底有没有把我的话当回事？');
+ else if(after&&(!before||after.k!==before.k||S.used%2===0))lines.push(stageLine(after));
+ playLines(lines,()=>{
+  locked=false;
+  if(S.forgiveness>=100){win();return;}
+  if(S.forgiveness<=0){showResult('break');return;}
+  if(S.roundsLeft<=0){showResult('timeout');return;}
+  renderHUD();renderQuick();
+ });
+}
+/* 她的回应会接住玩家刚说的具体内容，而不是每关共用一句套话 */
+const RESP={
+ compare:{pos:['嗯。不比了，就我们两个人的事。','……我等的就是你别把话题绕开。','这句不油，也不躲。我听得出来。'],small:['你没绕开，可我想听的还不止这些。','别急着收尾，我还没说完。']},
+ boundary:{pos:['……你肯先说，这句我收下了。','不用我开口问，这才是我想听的。','坦荡这两个字，今天算你做到了。'],small:['规矩是定了，能不能守住我再看。','说得好听，我先记在日历上。']},
+ share:{pos:['哼，这还差不多。那你那份不许偷吃我的。','你先想到我了？……这句我勉强信一下。','行，这份归我，你别伸手。'],small:['买两份不难，难的是你下意识先想到我。','一份两份的，我听的是「先」这个字。']},
+ detail:{pos:['……你居然还记得那把伞。','好吧，这句不是套话，我听出来了。','连这种小事都记着，我有点没辙了。'],small:['记住一件小事，不代表别的都能记住。','别只挑最好记的那件说。']},
+ quant:{pos:['你把时间写死了，我反倒不知道该怎么继续生气。','……行，有能查的东西。我先看你怎么交第一份。','有日期、有做法，这句我认。'],small:['说得挺具体，可我听过的具体计划也不止这一回了。','具体是具体了，你先做完再说。']},
+ empathy:{pos:['……你居然听懂了。我有点不知道该说什么。','被你说中的感觉挺讨厌的，但确实消气了一点。','你没急着解释，这点不一样。'],small:['你明白了，可明白和做到还差得远。','光懂我有什么用，你倒是做点什么。']},
+ action:{pos:['虽然还是有点难过，但至少你愿意正视问题。','……别光说，我看着你做。','动作挺快。行，我等着看结果。'],small:['行吧，这句我听进去了。','说得不差，可我更想看你接下来怎么做。']},
+ sincere:{pos:['认错倒是快。……算了，这句我收下。','哼，不找借口，这次算你过关。','没绕「但是」，这点我记住了。'],small:['对不起我听太多了，往下说点别的。','认完错呢？后面那句呢。']}
+};
+const RESP_PRIO=['compare','boundary','share','detail','quant','empathy','action','sincere'];
+const NEG={
+ shirk:'你永远有借口，从来不会先反思自己的问题，这就是我生气的根源。',
+ deflect:'你这种套话我听得太多，我已经不会相信这种轻飘飘的道歉了。',
+ excuse:'又是理由是吧？我耳朵都听出茧子了。',
+ pie:'又是保证了是吧？你自己数数这是第几次。'
+};
+function feedback(d,type,secret,f){
+ if(d<0)return NEG[type]||'……我不想再听第二遍。';
+ if(d===0)return '你这句话，跟没说一样。我连想生气的力气都提不起来。';
+ const flags=f||[];
+ const key=RESP_PRIO.find(p=>flags.indexOf(p)>=0)||(RESP[type]?type:'action');
+ const R=RESP[key]||RESP.action;
+ const arr=d>=10?R.pos:R.small;
+ return arr[((S.used-1)%arr.length+arr.length)%arr.length];
+}
+function stageLine(st){
+ const arr=L.stages[st.k]||[];if(!arr.length)return '……';
+ // 先用本阶段没说过的句子，说完一轮再重新循环，避免 10 轮里反复听同一句
+ let left=arr.filter(x=>!S.usedLines.has(x));
+ if(!left.length){arr.forEach(x=>S.usedLines.delete(x));left=arr.slice();}
+ const line=left[Math.floor(Math.random()*left.length)];
+ S.usedLines.add(line);
+ return line;
+}
+function win(){
+ locked=true; // 通关台词到结算面板出现之间，禁止继续点选
+ const surplus=S.roundsLeft*3; // 心动盈余换算信任度（重玩不重复计入，避免刷信任度）
+ if(!S.replay)G.trust=clamp(G.trust+surplus,0,100);
+ // 速通成绩按天记录，重玩可刷新，让「速通专属封面」在后期关卡也有可达路径
+ if(!L.hidden){G.fastByDay=G.fastByDay||{};G.fastByDay[L.day]=S.used<=6;}
+ const got=[],missed=[];
+ // 成就需真正达成条件，通关不再无条件发放
+ const ctx=Object.assign({},S,{trust:G.trust});
+ L.ach.forEach(a=>{
+  const name=(L.hidden?'✦ ':'Day'+L.day+' · ')+a.n;
+  if(a.f(ctx)){got.push(a.n);if(G.achievements.indexOf(name)<0)G.achievements.push(name);}
+  else missed.push(a.n);
+ });
+ if(!L.hidden){G.cleared=Math.max(G.cleared,L.day);G.levelIndex=Math.min(L.day,6);}
+ else{G.torch='坦诚之心';G.unlockedHidden=true;}
+ G.allFast=G.cleared===7&&LEVELS.every(l=>G.fastByDay[l.day]===true);
+ // 全局彩蛋成就
+ const addAch=n=>{if(G.achievements.indexOf(n)<0)G.achievements.push(n);};
+ if(S.used<=5)addAch('★ 高效率王者（≤5 次选择通关）');
+ if(G.cleared===7&&G.allFast)addAch('★ 速通专属封面');
+ playLines([L.pass],()=>{
+  if(L.hidden){showHiddenResult(surplus,got,missed);return;}
+  const next=L.day+1;
+  let html='<div class="kicker">DAY '+L.day+' CLEAR</div><h2>她原谅你了</h2>'+
+   '<div class="quote">'+L.pass+'</div>'+
+   (L.bridge?'<div class="bridge">【七日之间 · 承上启下】'+L.bridge+'</div>':'')+
+   '<div class="stat"><span>通关轮数</span><b>'+S.used+' / 10</b></div>'+
+   '<div class="stat"><span>最终原谅值</span><b>100</b></div>'+
+   '<div class="stat"><span>心动盈余 → 信任度</span><b>'+(S.replay?'重玩不计入':'+'+surplus)+'</b></div>'+
+   '<div class="stat"><span>当前累计信任度</span><b>'+G.trust+' / 100</b></div>'+
+   '<div class="ach"><div class="h">🏆 本关成就</div><div>'+
+   (got.length?got.map(x=>'✅ '+x).join('<br>'):'<span>本关未达成成就</span>')+
+   (missed.length?'<br><span>未达成：'+missed.join('、')+'</span>':'')+'</div></div>';
+  html+= next<=7
+   ? '<button class="btn" id="pNext">进入 Day '+next+' · '+LEVELS[next-1].title+'</button>'
+   : '<button class="btn" id="pNext">查看七日结局</button>';
+  html+='<button class="btn ghost" id="pTitle">返回标题页</button>';
+  showPanel(html);
+  $('#pNext').onclick=()=>{ if(next<=7)enterLevel(next-1,false); else showEnding(); };
+  $('#pTitle').onclick=goTitle;
+  save();
+ });
+}
+function showHiddenResult(surplus,got,missed){
+ let html='<div class="kicker">HIDDEN CLEAR</div><h2>隐藏关卡通关 ✦</h2>'+
+  '<div class="quote">'+L.pass+'</div>'+
+  (L.bridge?'<div class="bridge">【七日之间】'+L.bridge+'</div>':'')+
+  '<div class="stat"><span>获得道具</span><b>【坦诚之心】</b></div>'+
+  '<div class="stat"><span>心动盈余 → 信任度</span><b>+'+surplus+'</b></div>'+
+  '<div class="stat"><span>累计信任度</span><b>'+G.trust+'</b></div>'+
+  '<div class="ach"><div class="h">🏆 本关成就</div><div>'+
+  (got.length?got.map(x=>'✅ '+x).join('<br>'):'<span>本关未达成成就</span>')+
+  (missed&&missed.length?'<br><span>未达成：'+missed.join('、')+'</span>':'')+'</div></div>'+
+  '<div class="body">已读完主线全部结局文本。七日里所有没说出口的话，终于有了一个不逃开的回答。</div>'+
+  '<button class="btn" id="pList">查看成就与彩蛋</button>'+
+  '<button class="btn ghost" id="pTitle">返回标题页</button>';
+ showPanel(html);
+ $('#pList').onclick=showAchievements;
+ $('#pTitle').onclick=goTitle;
+}
+function showResult(kind){
+ const M={
+  break:{t:'Bad End · 彻底决裂',b:'原谅值降到 0。/「和你走到这里，我已经没有力气再继续了。」'},
+  timeout:{t:'Day Break · 关系暂停',b:'10 次机会用完了，原谅值停在 '+Math.round(S.forgiveness)+'。/她没有再回消息，这一天被按下了暂停键。'},
+  egg:{t:'彩蛋 · 进度条幻觉',b:'连续三次敷衍话触发了原版经典台词。/原谅值直接归零，游戏结束。'}
+ };
+ const m=M[kind];
+ let html='<div class="kicker">GAME OVER</div><h2>'+m.t+'</h2><div class="body">'+m.b.replace(/\//g,'\n')+'</div>'+
+  '<div class="stat"><span>累计信任度</span><b>'+G.trust+'</b></div>'+
+  '<div class="stat"><span>已通关天数</span><b>'+G.cleared+' / 7</b></div>'+
+  '<div style="height:12px"></div><button class="btn" id="pRetry">重试本关</button>'+
+  '<button class="btn ghost" id="pTitle">返回标题页</button>';
+ showPanel(html);
+ $('#pRetry').onclick=()=>enterLevel(G.levelIndex,hiddenMode);
+ $('#pTitle').onclick=goTitle;
+}
+function showPanel(html){$('#panel').innerHTML=html;$('#overlay').classList.remove('hide');}
+function showEnding(){
+ let key=G.trust>=85?'true':G.trust>=60?'normal':G.trust>=50?'regret':'bad';
+ const E={
+  true:{t:'真结局 · 七年长伴',b:'以前我一次次生气，本质上只是害怕你不够重视我。看到你真的愿意为我们的关系做出改变，我愿意再相信你一次。'},
+  normal:{t:'普通结局 · 缓和期',b:'和平修复了当下的矛盾，但她心里仍有顾虑。关系缓和了，往后还需要长久的磨合。'},
+  regret:{t:'遗憾结局 · 裂痕留存',b:'当面可以和解，但过往的伤害留在了心里，隔阂无法彻底消除。'},
+  bad:{t:'Bad End · 彻底决裂',b:'和你走到这里，我已经没有力气再继续了。'}
+ };
+ const e=E[key];G.ending=key;
+ let html='<div class="kicker">FINAL · 七日结算</div><h2>'+e.t+'</h2><div class="quote">'+e.b+'</div>'+
+  '<div class="stat"><span>累计信任度</span><b>'+G.trust+' / 100</b></div>'+
+  '<div class="stat"><span>获得成就</span><b>'+G.achievements.length+' 项</b></div>'+
+  '<div class="stat"><span>速通全关</span><b>'+(G.allFast?'是':'否')+'</b></div>';
+ const zeroBad=G.cleared===7&&Object.keys(G.badByDay||{}).length===0;
+ if(zeroBad)html+='<div class="ach"><div class="h">🌈 隐藏结局【坦诚和解】已解锁</div><div>七天里没说过一句敷衍话，也没甩过一次锅。</div></div>'+
+  '<div class="cg">'+CG_SVG+'<div class="cap">限定彩蛋 CG · 雨停之后</div></div>';
+ html+='<div style="height:10px"></div>';
+ if(key!=='bad')html+='<button class="btn" id="pHidden">✦ 进入隐藏关卡 · 前任的对比</button>';
+ html+='<button class="btn ghost" id="pList">查看成就与彩蛋</button>'+
+       '<button class="btn ghost" id="pTitle">返回标题页</button>';
+ showPanel(html);
+ if($('#pHidden'))$('#pHidden').onclick=()=>enterLevel(0,true);
+ $('#pList').onclick=showAchievements;
+ $('#pTitle').onclick=goTitle;
+ save();
+}
+function showAchievements(){
+ const total=LEVELS.reduce((n,l)=>n+l.ach.length,0)+HIDDEN.ach.length;
+ const mine=[...new Set(G.achievements)];
+ const has=s=>mine.some(x=>x.indexOf(s)>=0);
+ const achDone=mine.filter(x=>x.indexOf('Day')===0||x.indexOf('✦ ')===0).length;
+ let html='<div class="kicker">COLLECTION</div><h2>成就与彩蛋</h2>'+
+  '<div class="stat"><span>已解锁</span><b>'+mine.length+' / '+(total+3)+'</b></div>'+
+  '<div class="stat"><span>道具 · 坦诚之心</span><b>'+(G.torch||'未获得')+'</b></div>'+
+  '<div class="ach"><div class="h">已获得</div><div>'+(mine.length?mine.map(x=>'✅ '+x).join('<br>'):'<span>暂无</span>')+'</div></div>'+
+  '<div class="ach"><div class="h">全局彩蛋清单</div><div>'+
+  (achDone>=total?'✅ ':'○ ')+'<span>① 关卡专属成就 '+achDone+' / '+total+' → 解锁「星夜」聊天背景</span><br>'+
+  '<span>② 连续 3 次「多喝热水」→ 进度条幻觉，本关清零</span><br>'+
+  (has('高效率王者')?'✅ ':'○ ')+'<span>③ ≤5 次选择通关任意关卡 → 高效率王者</span><br>'+
+  (has('速通专属封面')?'✅ ':'○ ')+'<span>④ 7 关全部 6 轮内速通 → 速通专属封面</span></div></div>';
+ if(achDone>=total)html+='<button class="btn ghost" id="pTheme">✦ 聊天背景：'+(G.chatTheme==='star'?'星夜（点击换回默认）':'默认（点击切换星夜）')+'</button>';
+ html+='<button class="btn" id="pBack">返回</button>';
+ showPanel(html);
+ if($('#pTheme'))$('#pTheme').onclick=()=>{
+  G.chatTheme=G.chatTheme==='star'?'default':'star';applyTheme();save();showAchievements();
+ };
+ $('#pBack').onclick=()=>G.ending?showEnding():goTitle();
+}
+function goTitle(){
+ $('#overlay').classList.add('hide');$('#sGame').classList.add('hide');$('#hud').classList.add('hide');
+ $('#sTitle').classList.remove('hide');
+ const has=G.cleared>0;
+ const cover=G.achievements.some(x=>x.indexOf('速通专属封面')>=0);
+ $('#coverBand').classList.toggle('hide',!cover);
+ $('#sTitle').classList.toggle('cover',cover);
+ $('#btnContinue').classList.toggle('hide',!has);
+ $('#btnStart').textContent=has?'重新开始（清空进度）':'开始第 1 天';
+}
+
+/* ================= 事件绑定 ================= */
+$('#chat').onclick=()=>{if(curPlay)curPlay.speed();};
+$('#btnStart').onclick=()=>{
+ G={levelIndex:0,trust:40,cleared:0,achievements:[],unlockedHidden:false,torch:'',
+    items:{bag:3,gift:2},ending:null,allFast:true,badByDay:{},fastByDay:{},chatTheme:'default'};
+ try{localStorage.removeItem(KEY);}catch(e){}
+ enterLevel(0,false);
+};
+$('#btnContinue').onclick=()=>{
+ if(G.cleared>=7){showEnding();return;}
+ enterLevel(G.cleared,false);
+};
+$('#itemBag').onclick=()=>{
+ if(locked){addBubble('【道具】等她说完这一句再用。','sys');return;}
+ if(G.items.bag<=0)return;
+ G.items.bag--;S.roundsLeft++;renderHUD();
+ addBubble('【体验版道具】补救锦囊生效，本关额外 +1 轮对话机会。','sys');save();
+};
+$('#itemGift').onclick=()=>{
+ if(locked){addBubble('【道具】等她说完这一句再用。','sys');return;}
+ if(G.items.gift<=0||(!S.sloppy&&!S.blame&&!S.suspicion)){
+  addBubble('【道具】现在没有需要清除的 Debuff。','sys');return;
+ }
+ G.items.gift--;S.sloppy=0;S.blame=0;S.suspicion=false;renderHUD();
+ addBubble('【体验版道具】心意礼盒生效，所有 Debuff 已清除。','sys');save();
+};
+let replayArm=false,replayTimer=null;
+$('#itemReplay').onclick=()=>{
+ if(locked){addBubble('【重开】等她说完这一句再重开。','sys');return;}
+ if(!replayArm){
+  replayArm=true;$('#itemReplay').textContent='再点一次确认';
+  replayTimer=setTimeout(()=>{replayArm=false;$('#itemReplay').textContent='↻ 重开本关';},3000);
+  return;
+ }
+ clearTimeout(replayTimer);replayArm=false;$('#itemReplay').textContent='↻ 重开本关';
+ enterLevel(G.levelIndex,hiddenMode);
+};
+
+$('#moodAv').src=AVF.angry;
+load();
+goTitle();
+applyTheme();
+</script>
+</body>
+</html>
