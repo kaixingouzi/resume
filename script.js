@@ -42,6 +42,52 @@
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
   };
 
+  /* ===== 历史文档 ===== */
+  function escapeDocText(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+  function renderDocCards() {
+    var docs = window.RESUME_DOCS || {};
+    var ids = Object.keys(docs);
+    var postListEl = document.getElementById('postList');
+    if (!postListEl || !ids.length) return;
+    var markup = ids.map(function (id) {
+      var doc = docs[id];
+      var tags = (doc.tags || []).map(function (tag) {
+        return '<span class="post-tag"># ' + escapeDocText(tag) + '</span>';
+      }).join('');
+      var dateHtml = doc.date
+        ? '<span class="doc-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' + escapeDocText(doc.date) + '</span>'
+        : '';
+      return '<a class="post-card doc-card no-expand" data-cat="docs" data-doc="' + escapeDocText(id) + '" href="article.html?id=' + encodeURIComponent(id) + '" target="_blank" rel="noopener" aria-label="在新页签打开《' + escapeDocText(doc.title) + '》">' +
+        '<div class="doc-card-head">' +
+          '<span class="doc-card-kicker">' + escapeDocText(doc.kicker) + '</span>' +
+          dateHtml +
+        '</div>' +
+        '<h2 class="doc-card-title">' + escapeDocText(doc.title) + '</h2>' +
+        '<p class="doc-card-summary">' + escapeDocText(doc.summary) + '</p>' +
+        '<div class="doc-card-foot">' +
+          '<div class="post-tags-row">' + tags + '</div>' +
+          '<span class="doc-card-more">阅读全文 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' +
+        '</div>' +
+      '</a>';
+    }).join('');
+    postListEl.insertAdjacentHTML('beforeend', markup);
+
+    var docCount = document.getElementById('docCount');
+    if (docCount) docCount.textContent = ids.length;
+  }
+
+  renderDocCards();
+
+  var gameCountEl = document.getElementById('gameCount');
+  if (gameCountEl && window.RESUME_GAMES) {
+    gameCountEl.textContent = Object.keys(window.RESUME_GAMES).length;
+  }
+
   /* ===== 通用收起/展开 ===== */
   function collapseCard(card) {
     if (!card._groups) return;
@@ -109,15 +155,21 @@
 
   /* ===== 卡片与分类 ===== */
   var cards = Array.prototype.slice.call(document.querySelectorAll('.post-card'));
-  var stripBtns = Array.prototype.slice.call(document.querySelectorAll('.cat-strip-item'));
+  var stripBtns = Array.prototype.slice.call(document.querySelectorAll('.cat-strip-item[data-filter]'));
+  var listEl = document.getElementById('postList');
   var activeCat = 'work';
 
   cards.forEach(function (card) {
-    card.dataset.search = card.textContent.toLowerCase();
+    var searchText = card.textContent;
+    if (card.dataset.doc && window.RESUME_DOCS && window.RESUME_DOCS[card.dataset.doc]) {
+      searchText += ' ' + window.RESUME_DOCS[card.dataset.doc].content.replace(/<[^>]*>/g, ' ');
+    }
+    card.dataset.search = searchText.toLowerCase();
   });
 
   function applyCategory(cat) {
     activeCat = cat;
+    if (listEl) listEl.classList.toggle('docs-mode', cat === 'docs');
     stripBtns.forEach(function (b) {
       b.classList.toggle('active', b.dataset.filter === cat);
     });
@@ -197,15 +249,15 @@
             collapseCard(card);
           }
         }
-        setHighlight(card.querySelector('.post-title'), kw);
-        setHighlight(card.querySelector('.post-excerpt'), kw);
+        setHighlight(card.querySelector('.post-title, .doc-card-title'), kw);
+        setHighlight(card.querySelector('.post-excerpt, .doc-card-summary'), kw);
       });
       searchCount.textContent = '找到 ' + count + ' 条';
     } else {
       applyCategory(activeCat);
       cards.forEach(function (card) {
-        setHighlight(card.querySelector('.post-title'), '');
-        setHighlight(card.querySelector('.post-excerpt'), '');
+        setHighlight(card.querySelector('.post-title, .doc-card-title'), '');
+        setHighlight(card.querySelector('.post-excerpt, .doc-card-summary'), '');
       });
       searchCount.textContent = '';
     }
@@ -225,9 +277,10 @@
     searchBar.classList.remove('show');
     searchCount.textContent = '';
     cards.forEach(function (card) {
-      setHighlight(card.querySelector('.post-title'), '');
-      setHighlight(card.querySelector('.post-excerpt'), '');
+      setHighlight(card.querySelector('.post-title, .doc-card-title'), '');
+      setHighlight(card.querySelector('.post-excerpt, .doc-card-summary'), '');
     });
+    applyCategory(activeCat);
   }
 
   searchBtn.onclick = function () {
@@ -248,6 +301,7 @@
   var tagEls = document.querySelectorAll('.tag-chip, .post-tag');
   for (var t = 0; t < tagEls.length; t++) {
     tagEls[t].onclick = function (e) {
+      e.preventDefault();
       e.stopPropagation();
       var txt = this.textContent.replace(/^#\s*/, '').trim();
       if (!txt) return;

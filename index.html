@@ -143,7 +143,7 @@
 
     <div class="search-bar" id="searchBar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="搜索简历内容：公司、项目、技能、标签…" autocomplete="off">
+      <input type="text" id="searchInput" placeholder="搜索简历与文章内容：公司、项目、技能、文档…" autocomplete="off">
       <span class="search-count" id="searchCount"></span>
       <button class="search-clear" id="searchClear" title="清除搜索">×</button>
     </div>
@@ -164,6 +164,16 @@
         <span>教育与技能</span>
         <span class="count">2</span>
       </button>
+      <button class="cat-strip-item" data-filter="docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 12h8M8 16h5"/></svg>
+        <span>历史文档</span>
+        <span class="count" id="docCount">5</span>
+      </button>
+      <a class="cat-strip-item" href="works.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.4a2.4 2.4 0 0 1-4.2 1L14.3 16H9.7l-1.6 1.3a2.4 2.4 0 0 1-4.2-1l-.8-3.4A4 4 0 0 1 7 8z"/><path d="M8 11v4M6 13h4M15.5 12h.01M18 14h.01"/></svg>
+        <span>工作以外</span>
+        <span class="count" id="gameCount">5</span>
+      </a>
     </div>
 
     <div class="post-list" id="postList">
@@ -1014,6 +1024,8 @@
   </button>
 </div>
 
+<script src="docs-data.js"></script>
+<script src="games-data.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
